@@ -2711,6 +2711,213 @@ function createFallenScooter(ppm) {
   return vehicleGroup([fork, ...wheels, rearFender, deck, neck, stem, handlebar]);
 }
 
+// ── Overturned cars and trucks ───────────────────────────────────
+// On its side: seen from above, the side profile, drawn in the same
+// profile coordinates as the fallen two-wheelers (roof to the left, front
+// up). Upside down: the underside in the car's own plan outline, front
+// still up: tires, axles, engine, fuel tank and exhaust.
+
+// Wheel in profile: tire, rim, hub.
+function sideWheel(ppm, u, r) {
+  return [
+    sideCircle(ppm, u, r, r, vehicleSolid()),
+    sideCircle(ppm, u, r, r * 0.6, vehicleBody()),
+    sideCircle(ppm, u, r, r * 0.15, vehicleSolid()),
+  ];
+}
+
+// Body profile: `upper` traces from the front bumper's foot over the roof
+// to the rear bumper's foot; the sill then runs back to the front, arching
+// over each wheel (`arches`: [u, halfWidth, height], rear first).
+function sideBody(ppm, upper, sill, arches) {
+  const bottom = arches.flatMap(([u, halfW, top]) => [
+    ["L", u - halfW, sill],
+    ["Q", u - halfW, top, u, top],
+    ["Q", u + halfW, top, u + halfW, sill],
+  ]);
+  return vehiclePath(ppm, sideSegs([...upper, ...bottom, ["Z"]]), vehicleBody());
+}
+
+const sidePoly = (ppm, pts, style) =>
+  vehiclePath(ppm, sideSegs([...pts.map(([u, v], i) => [i ? "L" : "M", u, v]), ["Z"]]), style);
+
+// Sedan on its side (Επιβατικό στο πλάι), 4.4 m long, 1.45 m tall.
+function createCarOnSide(ppm) {
+  const axle = 1.35;
+  const r = 0.32;
+  const body = sideBody(
+    ppm,
+    [
+      ["M", 2.2, 0.32],
+      ["L", 2.22, 0.6],
+      ["Q", 2.2, 0.76, 1.9, 0.8],
+      ["L", 0.78, 0.95],
+      ["L", 0.12, 1.42],
+      ["L", -0.9, 1.42],
+      ["L", -1.6, 1.0],
+      ["L", -2.12, 0.98],
+      ["Q", -2.22, 0.92, -2.2, 0.6],
+      ["L", -2.15, 0.3],
+    ],
+    0.3,
+    [[-axle, 0.4, 0.78], [axle, 0.4, 0.78]]
+  );
+  const windows = [
+    [[0.66, 1.0], [0.16, 1.35], [-0.38, 1.35], [-0.38, 1.0]],
+    [[-0.48, 1.0], [-0.48, 1.35], [-0.86, 1.35], [-1.42, 1.02]],
+  ].map((pts) => sidePoly(ppm, pts, vehicleGlass()));
+  const seams = [
+    [0.8, 0.95, 0.8, 0.36],
+    [-0.43, 1.0, -0.43, 0.32],
+    [-1.5, 1.0, -1.5, 0.8],
+  ].map(([u1, v1, u2, v2]) => sideLine(ppm, u1, v1, u2, v2, 1));
+  const handles = [0.45, -0.75].map((u) => sidePoly(ppm, [[u, 0.86], [u - 0.18, 0.86], [u - 0.18, 0.91], [u, 0.91]], vehicleSolid()));
+  const mirror = sidePoly(ppm, [[0.78, 0.98], [0.62, 0.98], [0.6, 1.1], [0.74, 1.1]], vehicleSolid());
+  const headlight = sidePoly(ppm, [[2.17, 0.66], [2.12, 0.77], [1.88, 0.8], [1.94, 0.68]], vehicleLine());
+  const taillight = sidePoly(ppm, [[-2.19, 0.72], [-2.17, 0.9], [-2.0, 0.95], [-2.0, 0.74]], vehicleSolid());
+
+  return vehicleGroup([body, ...windows, ...seams, ...handles, mirror, headlight, taillight, ...[-axle, axle].flatMap((u) => sideWheel(ppm, u, r))]);
+}
+
+// Small hatchback on its side (Μικρό επιβατικό στο πλάι), 3.95 m long,
+// 1.5 m tall: two doors and a near-vertical tailgate.
+function createSmallCarOnSide(ppm) {
+  const axle = 1.24;
+  const r = 0.3;
+  const body = sideBody(
+    ppm,
+    [
+      ["M", 1.97, 0.32],
+      ["L", 1.99, 0.6],
+      ["Q", 1.97, 0.76, 1.7, 0.8],
+      ["L", 1.12, 0.93],
+      ["L", 0.36, 1.48],
+      ["L", -1.62, 1.47],
+      ["Q", -1.84, 1.46, -1.9, 1.3],
+      ["L", -1.98, 0.95],
+      ["L", -1.97, 0.32],
+    ],
+    0.3,
+    [[-axle, 0.37, 0.74], [axle, 0.37, 0.74]]
+  );
+  const windows = [
+    [[0.98, 0.98], [0.4, 1.41], [-0.5, 1.41], [-0.5, 0.98]],
+    [[-0.6, 0.98], [-0.6, 1.41], [-1.58, 1.4], [-1.74, 1.0]],
+  ].map((pts) => sidePoly(ppm, pts, vehicleGlass()));
+  const seams = [
+    [1.1, 0.93, 1.1, 0.36],
+    [-0.55, 0.98, -0.55, 0.32],
+  ].map(([u1, v1, u2, v2]) => sideLine(ppm, u1, v1, u2, v2, 1));
+  const handle = sidePoly(ppm, [[-0.3, 0.86], [-0.48, 0.86], [-0.48, 0.91], [-0.3, 0.91]], vehicleSolid());
+  const mirror = sidePoly(ppm, [[1.08, 0.96], [0.92, 0.96], [0.9, 1.08], [1.04, 1.08]], vehicleSolid());
+  const headlight = sidePoly(ppm, [[1.94, 0.66], [1.9, 0.77], [1.66, 0.8], [1.72, 0.68]], vehicleLine());
+  const taillight = sidePoly(ppm, [[-1.97, 0.85], [-1.93, 1.25], [-1.84, 1.25], [-1.88, 0.85]], vehicleSolid());
+
+  return vehicleGroup([body, ...windows, ...seams, handle, mirror, headlight, taillight, ...[-axle, axle].flatMap((u) => sideWheel(ppm, u, r))]);
+}
+
+// Box truck on its side (Φορτηγό στο πλάι), 7 m long: cab-over cab 3 m
+// tall, the cargo box behind it 3.4 m, chassis rail along the bottom.
+function createTruckOnSide(ppm) {
+  const front = 2.55;
+  const rear = -2.2;
+  const r = 0.5;
+  const rail = sidePoly(ppm, [[3.4, 0.55], [3.4, 0.8], [-3.4, 0.8], [-3.4, 0.55]], vehicleSolid());
+  const cab = sideBody(
+    ppm,
+    [
+      ["M", 3.5, 0.55],
+      ["L", 3.5, 2.82],
+      ["Q", 3.5, 3.0, 3.32, 3.0],
+      ["L", 1.75, 3.0],
+      ["L", 1.75, 0.55],
+    ],
+    0.55,
+    [[front, 0.6, 1.2]]
+  );
+  const box = sidePoly(ppm, [[1.55, 0.95], [1.55, 3.4], [-3.5, 3.4], [-3.5, 0.95]], vehicleBody());
+  const ribs = [];
+  for (let u = 1.55 - 0.85; u > -3.4; u -= 0.85) ribs.push(sideLine(ppm, u, 1.0, u, 3.35, 1));
+  const window = sidePoly(ppm, [[3.38, 1.9], [3.38, 2.8], [2.4, 2.8], [2.4, 1.9]], vehicleGlass());
+  const doorSeam = sideLine(ppm, 2.28, 0.95, 2.28, 2.88, 1);
+  const handle = sidePoly(ppm, [[2.6, 1.72], [2.42, 1.72], [2.42, 1.78], [2.6, 1.78]], vehicleSolid());
+  const step = sidePoly(ppm, [[2.25, 0.62], [1.85, 0.62], [1.85, 0.7], [2.25, 0.7]], vehicleSolid());
+  const bumper = sidePoly(ppm, [[3.56, 0.5], [3.56, 0.85], [3.3, 0.85], [3.3, 0.5]], vehicleSolid());
+  const mirrorArm = sideLine(ppm, 3.5, 2.5, 3.72, 2.56, 2);
+  const mirror = sidePoly(ppm, [[3.82, 2.25], [3.82, 2.75], [3.68, 2.75], [3.68, 2.25]], vehicleSolid());
+  const fuelTank = sidePoly(ppm, [[1.2, 0.5], [1.2, 0.9], [0.2, 0.9], [0.2, 0.5]], { ...vehicleBody(), strokeWidth: 1.5 });
+
+  return vehicleGroup([
+    rail,
+    cab,
+    box,
+    ...ribs,
+    window,
+    doorSeam,
+    handle,
+    step,
+    bumper,
+    mirrorArm,
+    mirror,
+    fuelTank,
+    ...sideWheel(ppm, front, r),
+    ...sideWheel(ppm, rear, r),
+  ]);
+}
+
+// Underside of an overturned car. `body`: its plan outline (from the
+// parked variant, which is just the outline and glass).
+function carUnderside(ppm, body, { hw, hl, axle, tireW, tireL }) {
+  const tireX = hw - 0.04 - tireW / 2;
+  const line = vehicleLine();
+  const tires = [-axle, axle].flatMap((y) =>
+    [-1, 1].flatMap((side) => [
+      vehicleRect(ppm, side * tireX, y, tireW, tireL, vehicleSolid()),
+      objCircle(ppm, side * tireX, y, 0.06, { ...vehicleBody(), strokeWidth: 1, selectable: false, evented: false }),
+    ])
+  );
+  const floor = vehicleRect(ppm, 0, 0, 2 * (hw - 0.2), 2 * axle - tireL - 0.15, { ...line, rx: 0.1 * ppm, ry: 0.1 * ppm });
+  const tunnel = [-0.2, 0.2].map((x) => vehiclePath(ppm, [["M", x, -axle + 0.45], ["L", x, axle - 0.85]], line));
+  // Steering rack across the front axle, torsion beam across the rear.
+  const frontAxle = vehiclePath(ppm, [["M", -tireX, -axle], ["L", tireX, -axle]], { ...line, strokeWidth: 3 });
+  const rearAxle = vehicleRect(ppm, 0, axle, 2 * tireX, 0.1, { ...vehicleSolid(), rx: 0, ry: 0 });
+  const engine = vehicleRect(ppm, 0, -axle + 0.05, 0.95, 0.8, { ...vehicleBody(), strokeWidth: 1.5, rx: 0.06 * ppm, ry: 0.06 * ppm });
+  const oilPan = vehicleRect(ppm, 0.05, -axle + 0.1, 0.45, 0.4, { ...line, rx: 0.04 * ppm, ry: 0.04 * ppm });
+  const fuelTank = vehicleRect(ppm, -0.25, axle - 0.6, 0.6, 0.5, { ...vehicleBody(), strokeWidth: 1.5, rx: 0.05 * ppm, ry: 0.05 * ppm });
+  const exhaust = vehiclePath(
+    ppm,
+    [["M", 0, -axle + 0.45], ["L", 0, axle + 0.2], ["L", 0.2, axle + 0.35], ["M", 0.4, axle + 0.55], ["L", 0.4, hl - 0.04]],
+    { ...line, strokeWidth: 3 }
+  );
+  const muffler = vehicleRect(ppm, 0.3, axle + 0.43, 0.45, 0.26, { ...vehicleBody(), strokeWidth: 1.5, rx: 0.08 * ppm, ry: 0.08 * ppm });
+
+  return vehicleGroup([
+    body.set({ strokeWidth: 2 }),
+    floor,
+    ...tunnel,
+    exhaust,
+    muffler,
+    fuelTank,
+    frontAxle,
+    rearAxle,
+    engine,
+    oilPan,
+    ...tires,
+  ]);
+}
+
+// Overturned sedan (Αναποδογυρισμένο επιβατικό).
+function createCarUpsideDown(ppm) {
+  const [body] = carParts(ppm, { parked: true });
+  return carUnderside(ppm, body, { hw: 0.9, hl: 2.2, axle: 1.35, tireW: 0.22, tireL: 0.64 });
+}
+
+// Overturned small hatchback (Αναποδογυρισμένο μικρό επιβατικό).
+function createSmallCarUpsideDown(ppm) {
+  const [body] = smallCarParts(ppm, { parked: true });
+  return carUnderside(ppm, body, { hw: 0.87, hl: 1.97, axle: 1.24, tireW: 0.2, tireL: 0.58 });
+}
+
 // Farm tractor (Τρακτέρ), ~3.8 x 2.05 m: narrow hood, small front
 // wheels, big treaded rear wheels wider than the cab.
 function createTractor(ppm) {
@@ -3570,6 +3777,11 @@ const SHAPE_FACTORIES = {
   fallenbicycle: createFallenBicycle,
   scooter: createScooter,
   fallenscooter: createFallenScooter,
+  caronside: createCarOnSide,
+  carupsidedown: createCarUpsideDown,
+  smallcaronside: createSmallCarOnSide,
+  smallcarupsidedown: createSmallCarUpsideDown,
+  truckonside: createTruckOnSide,
   tractor: createTractor,
   policecar: createPoliceCar,
   ambulance: createAmbulance,
@@ -3622,13 +3834,17 @@ const SHAPE_FACTORIES = {
 };
 
 // Mirrored twins ("<key>mirror") of the lopsided shapes: the fallen
-// two-wheelers lie with their top to one side and the human poses lean one
+// two-wheelers and the cars and trucks on their side lie with their top to
+// one side and the human poses lean one
 // way. Same drawing, flipped left-right. (The supine figure is symmetric, so
 // it has none.)
 const MIRRORED_SHAPES = [
   "fallenmotorcycle",
   "fallenbicycle",
   "fallenscooter",
+  "caronside",
+  "smallcaronside",
+  "truckonside",
   "humansprawled",
   "humanarmsup",
   "humanside",
