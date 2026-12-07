@@ -3199,59 +3199,40 @@ function createHuman(ppm, pose, { rider = null } = {}) {
   return vehicleGroup([...legs, ...arms, neck, torso, helmet, ...gear]);
 }
 
-// Traffic signal head (Φωτεινός σηματοδότης), vector-drawn — no catalog
-// photo exists for this one. Housing only, no pole.
-function createTrafficLight(ppm) {
+// Traffic signal (Φωτεινός σηματοδότης), vector-drawn: no catalog image
+// exists for it. Pole base (hatched, like the utility pole) with the signal
+// head hanging off it, lamps under sun visors. `lampCount` 1 is the single
+// flashing-amber warning light set up a few meters before a signal.
+function trafficLight(ppm, lampCount) {
   const headW = 0.45;
-  const headH = 1.1;
+  const headH = lampCount * (1.1 / 3) + 0.04;
+  const headTop = 0.3; // pole base at 0,0, head hanging below it
+  const cellH = headH / lampCount;
+  const lampR = 0.12;
 
-  const headTop = (-headH / 2) * ppm;
-  const headHpx = headH * ppm;
-  const headWpx = headW * ppm;
-
-  const housing = new fabric.Rect({
-    left: 0,
-    top: headTop,
-    width: headWpx,
-    height: headHpx,
-    rx: headWpx * 0.18,
-    ry: headWpx * 0.18,
-    fill: SHAPE_FILL,
-    stroke: LINE_COLOR,
-    strokeWidth: 2,
-    originX: "center",
-    originY: "top",
-    selectable: false,
-    evented: false,
+  const stem = vehiclePath(ppm, [["M", 0, 0.12], ["L", 0, headTop]], objLine(3));
+  const housing = vehicleRect(ppm, 0, headTop + headH / 2, headW, headH, { ...objBody(), rx: 0.08 * ppm, ry: 0.08 * ppm });
+  const lamps = Array.from({ length: lampCount }, (_, i) => i).flatMap((i) => {
+    const cy = headTop + cellH * (i + 0.5);
+    const lamp = objCircle(ppm, 0, cy, lampR, objLine(1.5));
+    // Sun visor: a hood arching over the top of the lamp.
+    const visor = vehiclePath(
+      ppm,
+      [["M", -lampR - 0.04, cy - 0.03], ["Q", -lampR - 0.04, cy - lampR - 0.05, 0, cy - lampR - 0.05], ["Q", lampR + 0.04, cy - lampR - 0.05, lampR + 0.04, cy - 0.03]],
+      objLine(1.5)
+    );
+    return [lamp, visor];
   });
 
-  const cellH = headHpx / 3;
-  const dividers = [1, 2].map((i) =>
-    laneMarking(-headWpx / 2, headTop + cellH * i, headWpx / 2, headTop + cellH * i, false)
-  );
+  return objGroup([stem, ...hatchedDisc(ppm, 0.15, 0.07), housing, ...lamps]);
+}
 
-  const lampR = Math.min(cellH, headWpx) * 0.32;
-  const lamps = [0, 1, 2].map(
-    (i) =>
-      new fabric.Circle({
-        left: 0,
-        top: headTop + cellH * (i + 0.5),
-        radius: lampR,
-        fill: "",
-        stroke: LINE_COLOR,
-        strokeWidth: 1.5,
-        originX: "center",
-        originY: "center",
-        selectable: false,
-        evented: false,
-      })
-  );
+function createTrafficLight(ppm) {
+  return trafficLight(ppm, 3);
+}
 
-  return new fabric.Group([housing, ...dividers, ...lamps], {
-    originX: "center",
-    originY: "center",
-    subTargetCheck: false,
-  });
+function createWarningLight(ppm) {
+  return trafficLight(ppm, 1);
 }
 
 function createText() {
@@ -3841,6 +3822,7 @@ const SHAPE_FACTORIES = {
   humanrider: (ppm) => createHuman(ppm, HUMAN_POSES.humansprawled, { rider: "light" }),
   humanriderdark: (ppm) => createHuman(ppm, HUMAN_POSES.humansprawled, { rider: "dark" }),
   trafficlight: createTrafficLight,
+  warninglight: createWarningLight,
   tree: createTree,
   treetrunk: createTreeTrunk,
   bush: createBush,
