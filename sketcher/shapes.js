@@ -908,6 +908,55 @@ function createMedianStrip(ppm, lengthM) {
   return setRoadConnections(group, roadEndConnections(w, h));
 }
 
+// Sidewalk (Πεζοδρόμιο): a 2 m paved strip along a road, sized by the
+// segment-length slider. Curb on the +x side, paved with two rows of
+// square slabs like a Greek sidewalk. Sidewalks run in straight lines, so
+// they snap only end to end, to other sidewalks (`kind`), never to a road.
+const SIDEWALK_WIDTH_M = 2;
+const SIDEWALK_CURB_M = 0.2;
+
+function createSidewalk(ppm, lengthM) {
+  const L = lengthM || ROAD_LENGTH_M;
+  const w = SIDEWALK_WIDTH_M * ppm;
+  const h = L * ppm;
+  const curbX = w / 2 - SIDEWALK_CURB_M * ppm;
+  const thin = (x1, y1, x2, y2) =>
+    new fabric.Line([x1, y1, x2, y2], { stroke: LINE_COLOR, strokeWidth: 0.75, selectable: false, evented: false });
+
+  const fill = new fabric.Rect({
+    width: w,
+    height: h,
+    fill: SHAPE_FILL,
+    stroke: LINE_COLOR,
+    strokeWidth: 1.5,
+    originX: "center",
+    originY: "center",
+    selectable: false,
+    evented: false,
+  });
+  const curb = laneMarking(curbX, -h / 2, curbX, h / 2, false);
+  // Two rows of square slabs across the paved width; the row count along
+  // the length is rounded so the squares fit the length evenly.
+  const slabM = (SIDEWALK_WIDTH_M - SIDEWALK_CURB_M) / 2;
+  const midX = (-w / 2 + curbX) / 2;
+  const n = Math.max(1, Math.round(L / slabM));
+  const joints = [thin(midX, -h / 2, midX, h / 2)];
+  for (let i = 1; i < n; i++) {
+    const y = -h / 2 + (i * h) / n;
+    joints.push(thin(-w / 2, y, curbX, y));
+  }
+
+  const group = new fabric.Group([fill, ...joints, curb], {
+    originX: "center",
+    originY: "center",
+    subTargetCheck: false,
+  });
+  return setRoadConnections(group, [
+    { x: 0, y: -h / 2, nx: 0, ny: -1, kind: "sidewalk" },
+    { x: 0, y: h / 2, nx: 0, ny: 1, kind: "sidewalk" },
+  ]);
+}
+
 // Traffic islands: standalone, placed and rotated freely (unlike the
 // median strip). No roadConnections; every edge is closed, none left open.
 const TRAFFIC_ISLAND_HATCH_SPACING_M = 0.8; // denser than the median's — these are much smaller shapes
@@ -3717,6 +3766,7 @@ const SHAPE_FACTORIES = {
   traintracks: createTrainTracks,
   oneway: createOneWay,
   medianstrip: createMedianStrip,
+  sidewalk: createSidewalk,
   trafficislandrect: createTrafficIslandRect,
   trafficislandtriangle: createTrafficIslandTriangle,
   obstacle1: createObstacleCircle,

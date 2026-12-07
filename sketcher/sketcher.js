@@ -393,6 +393,7 @@
         nx: c.nx * cos - c.ny * sin,
         ny: c.nx * sin + c.ny * cos,
         side: !!c.side,
+        kind: c.kind || "road",
       };
     });
   }
@@ -451,6 +452,8 @@
         otherConns.forEach((theirs) => {
           const dist = Math.hypot(theirs.x - mine.x, theirs.y - mine.y);
           if (dist > SNAP_DISTANCE) return;
+          // Only like joins like (a road end never snaps to a sidewalk end).
+          if (mine.kind !== theirs.kind) return;
           // Outward normals should point at each other (~180° apart).
           const dot = mine.nx * theirs.nx + mine.ny * theirs.ny;
           const facingAngle =
