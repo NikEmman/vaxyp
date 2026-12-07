@@ -1711,6 +1711,39 @@ function createYieldMarking(ppm) {
   );
 }
 
+// Road studs (Ανακλαστήρες οδοστρώματος): a set laid across the lane
+// before a crosswalk, three staggered rows, the middle row offset half a
+// gap so no wheel passes between them. `lengthM` (segment-length slider) is
+// the width across the road; studs keep their spacing, so a wider set gets
+// more per row. Each stud's orange reflector faces oncoming traffic, toward
+// the bottom, at vehicles coming up (-y). Drawn larger than life (real ones
+// are ~10-15 cm) so they read at sketch zoom.
+const ROAD_STUD_SPACING_M = 0.375; // 8 per outer row across a 3 m lane
+const ROAD_STUD_ROW_GAP_M = 0.5;
+const ROAD_STUD_REFLECTOR = "#f59e0b";
+
+function createRoadStuds(ppm, lengthM = 3) {
+  const W = lengthM;
+  const n = Math.max(2, Math.round(W / ROAD_STUD_SPACING_M));
+  const step = W / n;
+  const studW = Math.min(0.22, step * 0.6);
+  const studH = 0.14;
+  const stud = (x, y) => [
+    vehicleRect(ppm, x, y, studW, studH, { fill: SHAPE_FILL, stroke: LINE_COLOR, strokeWidth: 1.5, rx: 0.03 * ppm, ry: 0.03 * ppm }),
+    vehicleRect(ppm, x, y + studH / 2 - 0.025, studW - 0.04, 0.04, { fill: ROAD_STUD_REFLECTOR, stroke: "", rx: 0, ry: 0 }),
+  ];
+  const parts = [];
+  [-1, 0, 1].forEach((row) => {
+    const y = row * ROAD_STUD_ROW_GAP_M;
+    const count = row === 0 ? n - 1 : n;
+    const first = -W / 2 + (row === 0 ? step : step / 2);
+    for (let i = 0; i < count; i++) parts.push(...stud(first + i * step, y));
+  });
+  return markAsGroundMarking(
+    new fabric.Group(parts, { originX: "center", originY: "center", subTargetCheck: false })
+  );
+}
+
 // ── Vehicles ─────────────────────────────────────────────────────
 // Top-down, front pointing up (-y). Parts are laid out in meters (x across,
 // y along the vehicle, 0,0 at its center) and scaled by ppm.
@@ -3786,6 +3819,7 @@ const SHAPE_FACTORIES = {
   arrowmarkingforkright: createArrowMarkingForkRight,
   stopmarking: createStopMarking,
   yieldmarking: createYieldMarking,
+  roadstuds: createRoadStuds,
   car: createCar,
   cardarkroof: createCarDarkRoof,
   carstriped: createCarStriped,

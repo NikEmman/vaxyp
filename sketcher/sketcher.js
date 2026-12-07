@@ -158,10 +158,19 @@
   // both the slider and its readout back to the authored default here.
   // Steps by 0.1 m; the readout always shows one decimal with a Greek
   // decimal comma ("6,1").
+  const formatLength = (m) => m.toFixed(1).replace(".", ",");
+  // Items too small for the slider's 20 m starting value (road studs) name
+  // their own in data-default-length, used while the slider is untouched.
+  const lengthFor = (item) => {
+    const value = parseFloat(segmentLengthInput.value);
+    const own = item && parseFloat(item.dataset.defaultLength);
+    return own && value === parseFloat(segmentLengthInput.defaultValue) ? own : value;
+  };
   const showSegmentLength = () => {
-    const text = parseFloat(segmentLengthInput.value).toFixed(1).replace(".", ",");
-    segmentLengthValue.value = text;
-    document.querySelectorAll(".length-badge-value").forEach((el) => (el.textContent = `${text} μ`));
+    segmentLengthValue.value = formatLength(parseFloat(segmentLengthInput.value));
+    document.querySelectorAll(".length-badge-value").forEach((el) => {
+      el.textContent = `${formatLength(lengthFor(el.closest(".palette-item")))} μ`;
+    });
   };
   segmentLengthInput.value = segmentLengthInput.defaultValue;
   showSegmentLength();
@@ -212,7 +221,8 @@
   function addShape(key, x, y) {
     const factory = SHAPE_FACTORIES[key];
     if (!factory) return;
-    const lengthM = parseFloat(segmentLengthInput.value) || undefined;
+    const item = document.querySelector(`.palette-item[data-shape="${key}"]`);
+    const lengthM = lengthFor(item) || undefined;
     Promise.resolve(factory(ppm, lengthM)).then((obj) => {
       obj.set({ left: x, top: y });
       canvas.add(obj);
