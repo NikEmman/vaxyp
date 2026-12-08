@@ -14,6 +14,7 @@
   let erasing = false;
   let mapImage = null; // the background map screenshot, if any — see "Map background"
   const undoStack = [];
+  const redoStack = []; // steps undone, until something new is done
   const UNDO_LIMIT = 50;
 
   const canvas = new fabric.Canvas("sketch-canvas", {
@@ -216,6 +217,15 @@
     sendMapToBack();
   }
 
+  // Takes objects off the canvas (dropping them from the selection first,
+  // so it isn't left holding removed objects)
+  function removeObjects(objs) {
+    if (canvas.getActiveObjects().some((o) => objs.includes(o))) canvas.discardActiveObject();
+    objs.forEach((o) => canvas.remove(o));
+    refreshConnectorMarkers(); // a neighbor's connector may now be free again
+    canvas.requestRenderAll();
+  }
+
   // Traffic-sign factories return a Promise (async image load); others
   // are synchronous. Promise.resolve() handles both uniformly.
   function addShape(key, x, y) {
@@ -230,11 +240,18 @@
       else if (obj.roadConnections) canvas.sendObjectToBack(obj);
       sendMapToBack();
       canvas.setActiveObject(obj);
-      pushUndo(() => {
-        canvas.remove(obj);
-        refreshConnectorMarkers();
-        canvas.requestRenderAll();
-      });
+      pushUndo(
+        () => {
+          canvas.remove(obj);
+          refreshConnectorMarkers();
+          canvas.requestRenderAll();
+        },
+        () => {
+          addRestacked([obj]);
+          refreshConnectorMarkers();
+          canvas.requestRenderAll();
+        },
+      );
       refreshConnectorMarkers();
       canvas.requestRenderAll();
     });
@@ -517,12 +534,32 @@
   // temporary Fabric object that may not outlive the selection, too
   // fragile to hold a reference to for later undo.
   let transformStart = null;
+  const transformOf = (t) => ({
+    left: t.left,
+    top: t.top,
+    angle: t.angle,
+    scaleX: t.scaleX,
+    scaleY: t.scaleY,
+    curveSag: t.curveSag,
+  });
+  function applyTransform(obj, snap) {
+    // Bend first: it shifts left/top to keep the ends put, which the
+    // snapshot's left/top then override exactly.
+    if (snap.curveSag != null) setCurveBend(obj, snap.curveSag);
+    obj.set({
+      left: snap.left,
+      top: snap.top,
+      angle: snap.angle,
+      scaleX: snap.scaleX,
+      scaleY: snap.scaleY,
+    });
+    obj.setCoords();
+    refreshConnectorMarkers();
+    canvas.requestRenderAll();
+  }
   canvas.on("mouse:down", (opt) => {
     const t = opt.target;
-    transformStart =
-      t && t.type !== "activeSelection"
-        ? { obj: t, left: t.left, top: t.top, angle: t.angle, scaleX: t.scaleX, scaleY: t.scaleY, curveSag: t.curveSag }
-        : null;
+    transformStart = t && t.type !== "activeSelection" ? { obj: t, ...transformOf(t) } : null;
   });
 
   canvas.on("object:moving", (e) => trySnapRoadConnection(e.target));
@@ -531,22 +568,12 @@
     clearSnapIndicator();
     refreshConnectorMarkers();
     if (transformStart && transformStart.obj === opt.target) {
-      const prev = transformStart;
-      pushUndo(() => {
-        // Bend first: it shifts left/top to keep the ends put, which the
-        // snapshot's left/top then override exactly.
-        if (prev.curveSag != null) setCurveBend(prev.obj, prev.curveSag);
-        prev.obj.set({
-          left: prev.left,
-          top: prev.top,
-          angle: prev.angle,
-          scaleX: prev.scaleX,
-          scaleY: prev.scaleY,
-        });
-        prev.obj.setCoords();
-        refreshConnectorMarkers();
-        canvas.requestRenderAll();
-      });
+      const { obj, ...prev } = transformStart;
+      const next = transformOf(obj);
+      pushUndo(
+        () => applyTransform(obj, prev),
+        () => applyTransform(obj, next),
+      );
     }
     transformStart = null;
   });
@@ -767,13 +794,19 @@
       tb.set(prop, value);
     }
     relayoutText(tb);
-    pushUndo(() => {
-      const { styles, ...props } = before;
-      tb.set(props);
-      tb.styles = structuredClone(styles);
-      relayoutText(tb);
-      syncTextFormatBar();
-    });
+    const after = snapshotText(tb);
+    pushUndo(
+      () => restoreText(tb, before),
+      () => restoreText(tb, after),
+    );
+    syncTextFormatBar();
+  }
+
+  function restoreText(tb, snap) {
+    const { styles, ...props } = snap;
+    tb.set(props);
+    tb.styles = structuredClone(styles);
+    relayoutText(tb);
     syncTextFormatBar();
   }
 
@@ -903,16 +936,18 @@
     const obj = canvas.getActiveObject();
     if (!obj) return;
     const prevAngle = obj.angle || 0;
-    obj.rotate((prevAngle + deltaDeg + 360) % 360);
-    obj.setCoords(); // recalc the selection border/handles — rotate() alone leaves them stale
-    refreshConnectorMarkers(); // toolbar rotate bypasses object:modified, so refresh markers directly
-    canvas.requestRenderAll();
-    pushUndo(() => {
-      obj.rotate(prevAngle);
-      obj.setCoords();
-      refreshConnectorMarkers();
+    const nextAngle = (prevAngle + deltaDeg + 360) % 360;
+    const turn = (angle) => {
+      obj.rotate(angle);
+      obj.setCoords(); // recalc the selection border/handles — rotate() alone leaves them stale
+      refreshConnectorMarkers(); // toolbar rotate bypasses object:modified, so refresh markers directly
       canvas.requestRenderAll();
-    });
+    };
+    turn(nextAngle);
+    pushUndo(
+      () => turn(prevAngle),
+      () => turn(nextAngle),
+    );
   }
   rotateLeftBtn.addEventListener("click", () => rotateSelected(-45));
   rotateRightBtn.addEventListener("click", () => rotateSelected(45));
@@ -932,14 +967,15 @@
       .filter((o) => !o.isMapImage)
       .sort((a, b) => stack.indexOf(a) - stack.indexOf(b));
     if (objs.length === 0) return;
-    objs.forEach((o) => canvas.remove(o));
-    refreshConnectorMarkers(); // a neighbor's connector may now be free again
-    canvas.requestRenderAll();
-    pushUndo(() => {
-      addRestacked(objs);
-      refreshConnectorMarkers();
-      canvas.requestRenderAll();
-    });
+    removeObjects(objs);
+    pushUndo(
+      () => {
+        addRestacked(objs);
+        refreshConnectorMarkers();
+        canvas.requestRenderAll();
+      },
+      () => removeObjects(objs),
+    );
   }
   deleteBtn.addEventListener("click", deleteSelected);
   document.addEventListener("keydown", (e) => {
@@ -1120,6 +1156,13 @@
     });
     measurement.isMeasurement = true; // double-click edits its label, see "Measurement labels"
     canvas.add(measurement);
+    pushUndo(
+      () => removeObjects([measurement]),
+      () => {
+        canvas.add(measurement);
+        canvas.requestRenderAll();
+      },
+    );
 
     // stopMeasuring() resets the cursor straight to default/grab, so it
     // never flashes back to a crosshair before the tool deactivates.
@@ -1189,8 +1232,12 @@
       label.set("visible", true);
       setMeasurementLabel(group, label, editor.text);
       canvas.remove(editor);
-      if (editor.text !== prevText)
-        pushUndo(() => setMeasurementLabel(group, label, prevText));
+      const nextText = editor.text;
+      if (nextText !== prevText)
+        pushUndo(
+          () => setMeasurementLabel(group, label, prevText),
+          () => setMeasurementLabel(group, label, nextText),
+        );
     });
   });
 
@@ -1257,19 +1304,23 @@
       scaleY: map.scaleY,
       calibrated: map.calibrated,
     };
-    map.set({
+    const next = {
       left: cx + (map.left - cx) * k,
       top: cy + (map.top - cy) * k,
       scaleX: map.scaleX * k,
       scaleY: map.scaleY * k,
       calibrated: true,
-    });
-    map.setCoords();
-    pushUndo(() => {
-      map.set(prev);
+    };
+    const setMap = (state) => {
+      map.set(state);
       map.setCoords();
       canvas.requestRenderAll();
-    });
+    };
+    setMap(next);
+    pushUndo(
+      () => setMap(prev),
+      () => setMap(next),
+    );
     stopMeasuring();
     const upscale = mapUpscale();
     window.displayNotification(
@@ -1288,41 +1339,52 @@
     if (e.key === "Enter") applyCalibration();
   });
 
-  // ── Undo ─────────────────────────────────────────────────────────
-  // One flat stack of reverse-actions, pushed by whatever just mutated the
-  // canvas (add/delete/rotate/drag/erase) — each entry knows how to put
-  // things back exactly as they were, so this file doesn't need a single
-  // shared notion of "canvas state" to snapshot.
+  // ── Undo / redo ──────────────────────────────────────────────────
+  // Flat stacks of steps, pushed by whatever just mutated the canvas
+  // (add/delete/rotate/drag/erase…). Each step carries its own pair of
+  // functions, one putting things back exactly as they were and one doing
+  // the change again, so this file doesn't need a single shared notion of
+  // "canvas state" to snapshot. Undoing moves a step onto the redo stack;
+  // doing anything new empties it, as in any editor.
   const undoBtn = document.getElementById("btn-undo");
-  function updateUndoButton() {
+  const redoBtn = document.getElementById("btn-redo");
+  function updateUndoButtons() {
     undoBtn.disabled = undoStack.length === 0;
+    redoBtn.disabled = redoStack.length === 0;
   }
   // Each step also remembers the zoom it was recorded at: steps restore raw
   // pixel positions and sizes, or re-add objects that missed every zoom
-  // since. So undo puts the scene back at that zoom, runs the step, then
-  // zooms everything (now including whatever it re-added) back again.
-  function pushUndo(fn) {
-    undoStack.push({ fn, view: { ...view } });
+  // since. So undo/redo puts the scene back at that zoom, runs the step,
+  // then zooms everything (now including whatever it re-added) back again.
+  function pushUndo(undo, redo) {
+    undoStack.push({ undo, redo, view: { ...view } });
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
-    updateUndoButton();
+    redoStack.length = 0;
+    updateUndoButtons();
   }
-  undoBtn.addEventListener("click", () => {
-    const step = undoStack.pop();
+  function replayStep(from, to, run) {
+    const step = from.pop();
     if (!step) return;
     const current = { ...view };
     setView(step.view);
-    step.fn();
+    step[run]();
     setView(current);
+    to.push(step);
     refreshConnectorMarkers(); // any the step rebuilt were rebuilt at its zoom
     canvas.requestRenderAll();
-    updateUndoButton();
-  });
-  updateUndoButton();
+    updateUndoButtons();
+  }
+  undoBtn.addEventListener("click", () => replayStep(undoStack, redoStack, "undo"));
+  redoBtn.addEventListener("click", () => replayStep(redoStack, undoStack, "redo"));
+  updateUndoButtons();
+  // Ctrl+Z undoes; Ctrl+Y or Ctrl+Shift+Z redoes
   document.addEventListener("keydown", (e) => {
-    if (e.code !== "KeyZ" || (!e.ctrlKey && !e.metaKey) || e.shiftKey) return;
+    if ((!e.ctrlKey && !e.metaKey) || e.altKey) return;
+    const redo = e.code === "KeyY" || (e.code === "KeyZ" && e.shiftKey);
+    if (e.code !== "KeyZ" && !redo) return;
     if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
     e.preventDefault(); // stop the browser's own undo (e.g. in a contenteditable) from also firing
-    undoBtn.click();
+    (redo ? redoBtn : undoBtn).click();
   });
 
   // ── Eraser ───────────────────────────────────────────────────────
@@ -1418,19 +1480,23 @@
       const prevStrokes = prevClipPath && prevClipPath.isEraserClip ? prevClipPath.eraserStrokes : [];
       const newClipPath = buildEraserClip([...prevStrokes, strokeData]);
 
-      changes.push({ obj, prevClipPath });
+      changes.push({ obj, prevClipPath, newClipPath });
       obj.clipPath = newClipPath;
       obj.dirty = true;
     });
 
     if (changes.length > 0) {
-      pushUndo(() => {
-        changes.forEach(({ obj, prevClipPath }) => {
-          obj.clipPath = prevClipPath;
-          obj.dirty = true;
+      const setClips = (which) => {
+        changes.forEach((c) => {
+          c.obj.clipPath = c[which];
+          c.obj.dirty = true;
         });
         canvas.requestRenderAll();
-      });
+      };
+      pushUndo(
+        () => setClips("prevClipPath"),
+        () => setClips("newClipPath"),
+      );
     }
     canvas.requestRenderAll();
   }
@@ -1646,7 +1712,10 @@
   }
   function replaceMap(next) {
     const prev = swapMap(next);
-    pushUndo(() => swapMap(prev));
+    pushUndo(
+      () => swapMap(prev),
+      () => swapMap(next),
+    );
   }
 
   function importMapFile(file) {
@@ -1877,21 +1946,29 @@
     if (!confirm("Καθαρισμός όλου του σκαριφήματος;")) return;
     // Clears the drawing only; the map has its own remove button. Connector
     // markers are dropped rather than kept for undo, which rebuilds them.
-    canvas.discardActiveObject();
     clearConnectorMarkers();
     const objs = canvas.getObjects().filter((o) => !o.isMapImage);
-    canvas.remove(...objs);
-    applyGrid();
     // A cleared canvas is no longer the working sketch; undo brings it back.
     const prevSketchName = currentSketchName;
-    currentSketchName = null;
-    pushUndo(() => {
-      currentSketchName = prevSketchName;
-      addRestacked(objs);
+    const clear = () => {
+      canvas.discardActiveObject();
+      canvas.remove(...objs);
+      currentSketchName = null;
       refreshConnectorMarkers();
       applyGrid();
       canvas.requestRenderAll();
-    });
+    };
+    clear();
+    pushUndo(
+      () => {
+        currentSketchName = prevSketchName;
+        addRestacked(objs);
+        refreshConnectorMarkers();
+        applyGrid();
+        canvas.requestRenderAll();
+      },
+      clear,
+    );
   });
 
   // ── Save / load sketches (localStorage) ─────────────────────────────
@@ -2111,11 +2188,14 @@
       obj.setCoords();
     });
     addRestacked(objects);
-    pushUndo(() => {
-      objects.forEach((obj) => canvas.remove(obj));
-      refreshConnectorMarkers();
-      canvas.requestRenderAll();
-    });
+    pushUndo(
+      () => removeObjects(objects),
+      () => {
+        addRestacked(objects);
+        refreshConnectorMarkers();
+        canvas.requestRenderAll();
+      },
+    );
 
     if (objects.length === 1) canvas.setActiveObject(objects[0]);
     else canvas.setActiveObject(new fabric.ActiveSelection(objects, { canvas }));
