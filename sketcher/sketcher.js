@@ -257,6 +257,47 @@
     });
   }
 
+  // ── Collapsible palette ──────────────────────────────────────────
+  // Folds to a thin strip for more canvas, from the tab on its right edge
+  // (or P); the tab, the strip or P opens it again. Remembered between
+  // visits.
+  const paletteEl = document.getElementById("palette");
+  const paletteToggles = [
+    document.getElementById("btn-palette-collapse"),
+    document.getElementById("btn-palette-expand"),
+  ];
+  const PALETTE_COLLAPSED_KEY = "sketcher-palette-collapsed";
+
+  function setPaletteCollapsed(collapsed) {
+    if (collapsed && paletteEl.contains(document.activeElement)) document.activeElement.blur();
+    paletteEl.classList.toggle("collapsed", collapsed);
+    paletteToggles.forEach((b) => b.setAttribute("aria-expanded", String(!collapsed)));
+    // the edge tab both folds and opens it
+    const tab = paletteToggles[0];
+    tab.title = collapsed
+      ? "Εμφάνιση παλέτας (P)"
+      : "Απόκρυψη παλέτας, για περισσότερο χώρο στον καμβά (P)";
+    tab.setAttribute("aria-label", collapsed ? "Εμφάνιση παλέτας" : "Απόκρυψη παλέτας");
+    try {
+      localStorage.setItem(PALETTE_COLLAPSED_KEY, collapsed ? "1" : "0");
+    } catch {
+      // storage full or blocked: it just won't be remembered
+    }
+  }
+  function togglePalette() {
+    setPaletteCollapsed(!paletteEl.classList.contains("collapsed"));
+  }
+  paletteToggles.forEach((b) => b.addEventListener("click", togglePalette));
+  // the canvas area is wider or narrower now: keep the selection bar in view
+  paletteEl.addEventListener("transitionend", (e) => {
+    if (e.target === paletteEl && e.propertyName === "width") positionSelectionBar();
+  });
+  // restored without the slide, so the page doesn't open with one
+  paletteEl.style.transition = "none";
+  setPaletteCollapsed(localStorage.getItem(PALETTE_COLLAPSED_KEY) === "1");
+  void paletteEl.offsetWidth; // apply it before the transition comes back
+  paletteEl.style.transition = "";
+
   const paletteItems = document.querySelectorAll(".palette-item");
   paletteItems.forEach((item) => {
     // Drag from the sidebar onto the canvas.
@@ -1578,6 +1619,7 @@
     KeyM: measureBtn,
     KeyE: eraseBtn,
     KeyH: gridBtn, // "H" toggles the grid
+    KeyP: { click: togglePalette }, // "P" shows/hides the palette
   };
   document.addEventListener("keydown", (e) => {
     if (e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;

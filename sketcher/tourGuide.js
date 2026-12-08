@@ -1,6 +1,19 @@
 const { driver } = window.driver.js;
 
 function startSketcherTour() {
+  // The first steps show the palette: if it's folded away, open it and
+  // start once it has slid open, so the highlight fits it.
+  const palette = document.getElementById("palette");
+  if (palette.classList.contains("collapsed")) {
+    const opened = (e) => {
+      if (e.target !== palette || e.propertyName !== "width") return;
+      palette.removeEventListener("transitionend", opened);
+      startSketcherTour();
+    };
+    palette.addEventListener("transitionend", opened);
+    document.getElementById("btn-palette-expand").click();
+    return;
+  }
   const tourDriver = driver({
     showProgress: true,
     nextBtnText: "Επόμενο",

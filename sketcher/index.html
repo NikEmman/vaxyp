@@ -36,6 +36,77 @@
         flex-direction: column;
         min-height: 0;
       }
+      /* Collapsible to a thin strip (the whole strip opens it again), for
+         more canvas; sketcher.js remembers the choice. */
+      .palette {
+        position: relative;
+        z-index: 10; /* the edge tab overhangs the canvas area */
+        transition:
+          width 0.2s ease,
+          padding 0.2s ease;
+      }
+      .palette.collapsed {
+        width: 36px;
+        padding: 0;
+      }
+      .palette.collapsed > :not(.palette-expand, .palette-collapse),
+      .palette:not(.collapsed) > .palette-expand {
+        display: none;
+      }
+      .palette-expand {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 0.7em;
+        padding: 0.9em 0;
+        border-radius: 0;
+        background-color: transparent;
+        color: var(--primary-blue);
+        font-size: 0.85em;
+        font-weight: 600;
+      }
+      .palette-expand:hover {
+        background-color: var(--light-blue);
+      }
+      .palette-expand svg {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+      }
+      .palette-expand span {
+        writing-mode: vertical-rl;
+        letter-spacing: 0.05em;
+      }
+      .palette-collapse {
+        position: absolute;
+        /* centred with top, not transform: the app's button:active scale
+           would replace a transform and make the tab jump when pressed */
+        top: calc(50% - 24px);
+        right: -12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 48px;
+        padding: 0;
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        background-color: var(--background-white);
+        color: var(--text-dark);
+        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+      }
+      .palette-collapse:hover {
+        background-color: var(--light-blue);
+      }
+      .palette-collapse svg {
+        width: 16px;
+        height: 16px;
+        transition: transform 0.2s ease;
+      }
+      .palette.collapsed .palette-collapse svg {
+        transform: rotate(180deg);
+      }
       .palette-search {
         width: 100%;
         margin-bottom: 0.6em;
@@ -738,6 +809,36 @@
     <div class="sketcher-layout">
       <!-- Left: element palette -->
       <aside class="palette" id="palette">
+        <!-- shown only while the palette is collapsed: the whole strip opens it -->
+        <button
+          class="palette-expand"
+          id="btn-palette-expand"
+          type="button"
+          title="Εμφάνιση παλέτας (P)"
+          aria-label="Εμφάνιση παλέτας"
+          aria-controls="palette"
+          aria-expanded="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 17 5-5-5-5"></path>
+            <path d="m13 17 5-5-5-5"></path>
+          </svg>
+          <span>Στοιχεία</span>
+        </button>
+        <!-- a tab on the right edge, half over the border; flips when folded -->
+        <button
+          class="palette-collapse"
+          id="btn-palette-collapse"
+          type="button"
+          title="Απόκρυψη παλέτας, για περισσότερο χώρο στον καμβά (P)"
+          aria-label="Απόκρυψη παλέτας"
+          aria-controls="palette"
+          aria-expanded="true"
+        >
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m15 18-6-6 6-6"></path>
+          </svg>
+        </button>
         <input
           type="search"
           class="palette-search"
