@@ -371,6 +371,58 @@
         background-color: #10151f;
       }
 
+      /* Bold/italic/underline/size for the selected text box, kept just
+         below it by sketcher.js (so it scrolls with the canvas). */
+      .canvas-scroll {
+        position: relative;
+      }
+      .text-format-bar {
+        position: absolute;
+        z-index: 5;
+        display: flex;
+        align-items: center;
+        gap: 0.3em;
+        padding: 4px 6px;
+        background-color: var(--background-white);
+        border: 1px solid var(--border-color);
+        border-radius: 8px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        white-space: nowrap;
+      }
+      .text-format-bar[hidden] {
+        display: none;
+      }
+      .text-format-bar button {
+        min-width: 2em;
+        padding: 0.3em 0.5em;
+        font-size: 0.95em;
+        line-height: 1.2;
+        background-color: transparent;
+        color: var(--text-dark);
+      }
+      .text-format-bar button:hover {
+        background-color: var(--light-blue);
+      }
+      .text-format-bar button.active {
+        background-color: var(--secondary-blue);
+        color: #ffffff;
+      }
+      .text-format-bar .sep {
+        width: 1px;
+        align-self: stretch;
+        background-color: var(--border-color);
+        margin: 0 0.2em;
+      }
+      .text-format-bar input[type="number"] {
+        width: 3.5em;
+        padding: 0.25em 0.3em;
+        text-align: center;
+        border: 1px solid var(--border-color);
+        border-radius: 4px;
+        background-color: var(--background-light);
+        color: var(--text-dark);
+      }
+
       /* ── Toolbar: save/load sketch controls, pushed to the far right,
          apart from the drawing tools ───────────────────────────────── */
       #sketch-io-sep {
@@ -2535,6 +2587,7 @@
             draggable="true"
             data-shape="text"
             data-categories="other texts"
+            title="Ελεύθερο κείμενο. Όταν είναι επιλεγμένο, η μπάρα κάτω του δίνει έντονα, πλάγια, υπογράμμιση και μέγεθος γραμμάτων"
           >
             <svg viewBox="0 0 24 24"><path d="M5 5h14M12 5v14" /></svg>
             Κείμενο
@@ -3081,6 +3134,45 @@
 
         <div class="canvas-scroll" id="canvas-scroll">
           <canvas id="sketch-canvas"></canvas>
+          <div
+            class="text-format-bar"
+            id="text-format-bar"
+            role="toolbar"
+            aria-label="Μορφοποίηση κειμένου"
+            hidden
+          >
+            <button id="btn-text-bold" type="button" title="Έντονα (Ctrl+B)" aria-label="Έντονα" aria-pressed="false">
+              <b>B</b>
+            </button>
+            <button id="btn-text-italic" type="button" title="Πλάγια (Ctrl+I)" aria-label="Πλάγια" aria-pressed="false">
+              <i>I</i>
+            </button>
+            <button
+              id="btn-text-underline"
+              type="button"
+              title="Υπογράμμιση (Ctrl+U)"
+              aria-label="Υπογράμμιση"
+              aria-pressed="false"
+            >
+              <u>U</u>
+            </button>
+            <div class="sep"></div>
+            <button id="btn-text-smaller" type="button" title="Μικρότερα γράμματα" aria-label="Μικρότερα γράμματα">
+              A<small>−</small>
+            </button>
+            <input
+              type="number"
+              id="text-font-size"
+              min="6"
+              max="96"
+              step="1"
+              title="Μέγεθος γραμμάτων"
+              aria-label="Μέγεθος γραμμάτων"
+            />
+            <button id="btn-text-bigger" type="button" title="Μεγαλύτερα γράμματα" aria-label="Μεγαλύτερα γράμματα">
+              A<small>+</small>
+            </button>
+          </div>
         </div>
       </div>
     </div>

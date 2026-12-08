@@ -679,6 +679,225 @@
   canvas.on("selection:cleared", updateSelectionButtons);
   updateSelectionButtons();
 
+  // ── Text formatting: bold / italic / underline / size ──────────────
+  // A small bar just below the selected text box. With part of the text
+  // highlighted (while typing in the box) it formats only that part,
+  // otherwise the whole box. Measurement labels are excluded: their
+  // editor is a plain IText, not a Textbox.
+  const textFormatBar = document.getElementById("text-format-bar");
+  const fontSizeInput = document.getElementById("text-font-size");
+  const FONT_SIZE_MIN = parseFloat(fontSizeInput.min);
+  const FONT_SIZE_MAX = parseFloat(fontSizeInput.max);
+  const FONT_SIZE_STEP = 2; // the A−/A+ buttons
+  const TEXT_TOGGLES = {
+    bold: {
+      btn: document.getElementById("btn-text-bold"),
+      prop: "fontWeight",
+      on: "bold",
+      off: "normal",
+      isOn: (v) => v === "bold" || Number(v) >= 600,
+    },
+    italic: {
+      btn: document.getElementById("btn-text-italic"),
+      prop: "fontStyle",
+      on: "italic",
+      off: "normal",
+      isOn: (v) => v === "italic" || v === "oblique",
+    },
+    underline: {
+      btn: document.getElementById("btn-text-underline"),
+      prop: "underline",
+      on: true,
+      off: false,
+      isOn: (v) => !!v,
+    },
+  };
+
+  function activeTextbox() {
+    const obj = canvas.getActiveObject();
+    return obj instanceof fabric.Textbox ? obj : null;
+  }
+
+  // [start, end, partial]: the highlighted characters, or the whole box
+  function textRange(tb) {
+    if (tb.isEditing && tb.selectionStart !== tb.selectionEnd)
+      return [tb.selectionStart, tb.selectionEnd, true];
+    return [0, tb._text.length, false];
+  }
+
+  // The full style of each character in range (line breaks skipped), or
+  // the box's own when there are none
+  function rangeStyles(tb) {
+    const [start, end] = textRange(tb);
+    const styles = [];
+    for (let i = start; i < end; i++)
+      if (tb._text[i] !== "\n") styles.push(tb.getStyleAtPosition(i, true));
+    return styles.length ? styles : [tb];
+  }
+
+  function relayoutText(tb) {
+    tb.initDimensions();
+    tb.setCoords();
+    tb.dirty = true;
+    canvas.requestRenderAll();
+  }
+
+  function snapshotText(tb) {
+    return {
+      fontWeight: tb.fontWeight,
+      fontStyle: tb.fontStyle,
+      underline: tb.underline,
+      fontSize: tb.fontSize,
+      styles: structuredClone(tb.styles),
+    };
+  }
+
+  // tb/range default to the selected box and its highlight; the size box
+  // passes the ones it was opened on (see sizeTarget below)
+  function setTextStyle(prop, value, tb = activeTextbox(), range = tb && textRange(tb)) {
+    if (!tb) return;
+    const before = snapshotText(tb);
+    const [start, end, partial] = range;
+    if (partial) {
+      tb.setSelectionStyles({ [prop]: value }, start, end);
+    } else {
+      // the whole box: drop per-character values (e.g. the bold headings
+      // of the ready-made boxes) so the new one shows everywhere
+      tb.removeStyle(prop);
+      tb.set(prop, value);
+    }
+    relayoutText(tb);
+    pushUndo(() => {
+      const { styles, ...props } = before;
+      tb.set(props);
+      tb.styles = structuredClone(styles);
+      relayoutText(tb);
+      syncTextFormatBar();
+    });
+    syncTextFormatBar();
+  }
+
+  function toggleTextStyle(name) {
+    const tb = activeTextbox();
+    if (!tb) return;
+    const t = TEXT_TOGGLES[name];
+    const allOn = rangeStyles(tb).every((s) => t.isOn(s[t.prop]));
+    setTextStyle(t.prop, allOn ? t.off : t.on);
+  }
+
+  function setFontSize(size, tb, range) {
+    if (!Number.isFinite(size)) return;
+    const clamped = Math.min(FONT_SIZE_MAX, Math.max(FONT_SIZE_MIN, Math.round(size)));
+    setTextStyle("fontSize", clamped, tb, range);
+  }
+
+  function stepFontSize(delta) {
+    const tb = activeTextbox();
+    if (!tb) return;
+    setFontSize(rangeStyles(tb)[0].fontSize + delta);
+  }
+
+  // Keeps the bar under its box (it lives inside the scrolling canvas
+  // area, so only canvas moves, zooms and resizes need following)
+  function positionTextFormatBar(tb) {
+    const rect = tb.getBoundingRect();
+    const el = canvas.wrapperEl;
+    const gap = 14; // clears the selection's bottom handles
+    let top = el.offsetTop + rect.top + rect.height + gap;
+    // no room below in view: sit above the box instead, clear of the
+    // rotation handle
+    const viewBottom = scrollWrap.scrollTop + scrollWrap.clientHeight;
+    if (top + textFormatBar.offsetHeight > viewBottom)
+      top = Math.max(
+        scrollWrap.scrollTop,
+        el.offsetTop + rect.top - textFormatBar.offsetHeight - 48,
+      );
+    const left = Math.max(scrollWrap.scrollLeft + 4, el.offsetLeft + rect.left);
+    textFormatBar.style.top = `${top}px`;
+    textFormatBar.style.left = `${left}px`;
+  }
+
+  function syncTextFormatBar() {
+    const tb = activeTextbox();
+    textFormatBar.hidden = !tb;
+    if (!tb) return;
+    const styles = rangeStyles(tb);
+    Object.values(TEXT_TOGGLES).forEach((t) => {
+      const on = styles.every((s) => t.isOn(s[t.prop]));
+      t.btn.classList.toggle("active", on);
+      t.btn.setAttribute("aria-pressed", String(on));
+    });
+    // blank while the range mixes sizes; left alone while being typed in
+    if (document.activeElement !== fontSizeInput) {
+      const sizes = new Set(styles.map((s) => s.fontSize));
+      fontSizeInput.value = sizes.size === 1 ? Math.round(styles[0].fontSize) : "";
+    }
+    positionTextFormatBar(tb);
+  }
+
+  [
+    "selection:created",
+    "selection:updated",
+    "selection:cleared",
+    "text:selection:changed",
+    "text:editing:entered",
+    "text:editing:exited",
+  ].forEach((ev) => canvas.on(ev, syncTextFormatBar));
+  canvas.on("after:render", () => {
+    const tb = activeTextbox();
+    if (tb && !textFormatBar.hidden) positionTextFormatBar(tb);
+  });
+
+  // Buttons keep the focus in the box being typed in, so the highlighted
+  // text stays highlighted and typing carries on afterwards
+  textFormatBar.addEventListener("mousedown", (e) => {
+    if (e.target.closest("button")) e.preventDefault();
+  });
+  Object.entries(TEXT_TOGGLES).forEach(([name, t]) =>
+    t.btn.addEventListener("click", () => toggleTextStyle(name)),
+  );
+  document.getElementById("btn-text-smaller").addEventListener("click", () => stepFontSize(-FONT_SIZE_STEP));
+  document.getElementById("btn-text-bigger").addEventListener("click", () => stepFontSize(FONT_SIZE_STEP));
+  // The size typed is applied when the field loses focus, which a click on
+  // the canvas causes only after Fabric has already acted on that click
+  // (maybe selecting another object or ending the typing), so it goes to
+  // the box and highlight the field was opened on.
+  let sizeTarget = null;
+  fontSizeInput.addEventListener("focus", () => {
+    const tb = activeTextbox();
+    sizeTarget = tb && { tb, range: textRange(tb), value: fontSizeInput.value };
+    fontSizeInput.select();
+  });
+  // (also fired by the spinner arrows, each click applied at once)
+  fontSizeInput.addEventListener("change", () =>
+    setFontSize(parseFloat(fontSizeInput.value), sizeTarget?.tb, sizeTarget?.range),
+  );
+  fontSizeInput.addEventListener("blur", () => {
+    sizeTarget = null;
+    syncTextFormatBar();
+  });
+  fontSizeInput.addEventListener("keydown", (e) => {
+    if (e.key !== "Enter" && e.key !== "Escape") return;
+    e.preventDefault();
+    if (e.key === "Escape" && sizeTarget) fontSizeInput.value = sizeTarget.value; // so blur changes nothing
+    const tb = sizeTarget?.tb;
+    fontSizeInput.blur();
+    // back to typing in the box, if that's where we came from
+    if (tb?.isEditing && tb === activeTextbox()) tb.hiddenTextarea?.focus();
+  });
+
+  // Ctrl+B / Ctrl+I / Ctrl+U, while a text box is selected or typed in
+  document.addEventListener("keydown", (e) => {
+    if ((!e.ctrlKey && !e.metaKey) || e.shiftKey || e.altKey) return;
+    const name = { KeyB: "bold", KeyI: "italic", KeyU: "underline" }[e.code];
+    const tb = activeTextbox();
+    if (!name || !tb) return;
+    const t = e.target;
+    if ((t.tagName === "INPUT" || t.tagName === "TEXTAREA") && t !== tb.hiddenTextarea) return;
+    e.preventDefault();
+    toggleTextStyle(name);
+  });
+
   // ── Rotation ─────────────────────────────────────────────────────
   function rotateSelected(deltaDeg) {
     const obj = canvas.getActiveObject();
