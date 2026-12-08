@@ -1014,8 +1014,11 @@
     measuring = true;
     measurePoints = [];
     measureBtn.classList.add("active");
+    canvas.discardActiveObject();
     canvas.selection = false;
+    canvas.skipTargetFind = true; // a drag over a road piece draws the measurement instead of moving the piece
     canvas.defaultCursor = "crosshair";
+    canvas.requestRenderAll();
     if (mapImage && !mapImage.calibrated && !mapImage.measureWarned) {
       mapImage.measureWarned = true;
       window.displayNotification(
