@@ -688,30 +688,86 @@
     isPanning = false;
   });
 
-  // ── Enable rotate/delete only while something is selected ─────────
+  // ── Selection bar ────────────────────────────────────────────────
+  // Rotate, copy, duplicate and delete float in a small bar just below
+  // whatever is selected, instead of sitting in the toolbar unusable most
+  // of the time; for a text box it also carries the text formatting (see
+  // below). It lives inside the scrolling canvas area, so it scrolls with
+  // the canvas: only moves, zooms and resizes of the selection need
+  // following.
+  const selectionBar = document.getElementById("selection-bar");
+  const textFormatControls = document.getElementById("text-format-controls");
   const rotateLeftBtn = document.getElementById("btn-rotate-left");
   const rotateRightBtn = document.getElementById("btn-rotate-right");
   const deleteBtn = document.getElementById("btn-delete");
-  const copyBtn = document.getElementById("btn-copy");
   const pasteBtn = document.getElementById("btn-paste"); // enabled by the first copy
-  function updateSelectionButtons() {
-    const hasSelection = !!canvas.getActiveObject();
-    copyBtn.disabled = !hasSelection;
-    rotateLeftBtn.disabled = !hasSelection;
-    rotateRightBtn.disabled = !hasSelection;
-    deleteBtn.disabled = !hasSelection;
+
+  // What the bar acts on. The measurement-label editor (a bare IText)
+  // gets none: that's typing over a label, not an object to act on.
+  function barTarget() {
+    const obj = canvas.getActiveObject();
+    if (!obj || (obj instanceof fabric.IText && !(obj instanceof fabric.Textbox))) return null;
+    return obj;
   }
-  canvas.on("selection:created", updateSelectionButtons);
-  canvas.on("selection:updated", updateSelectionButtons);
-  canvas.on("selection:cleared", updateSelectionButtons);
-  updateSelectionButtons();
+
+  function positionSelectionBar() {
+    const obj = barTarget();
+    if (!obj || selectionBar.hidden) return;
+    const rect = obj.getBoundingRect();
+    const el = canvas.wrapperEl;
+    const w = selectionBar.offsetWidth;
+    const h = selectionBar.offsetHeight;
+    const view = {
+      left: scrollWrap.scrollLeft + 4,
+      top: scrollWrap.scrollTop + 4,
+      right: scrollWrap.scrollLeft + scrollWrap.clientWidth - 4,
+      bottom: scrollWrap.scrollTop + scrollWrap.clientHeight - 4,
+    };
+    const objTop = el.offsetTop + rect.top;
+    const below = objTop + rect.height + 14; // clears the bottom handles
+    const above = objTop - h - 48; // clears the rotation handle
+    // Below if it fits in view, else above; a selection taller than the
+    // view (a long road piece) gets it pinned to the view's bottom edge.
+    let top = below + h <= view.bottom ? below : above >= view.top ? above : view.bottom - h;
+    top = Math.max(view.top, top);
+    const centre = el.offsetLeft + rect.left + rect.width / 2;
+    const left = Math.max(view.left, Math.min(centre - w / 2, view.right - w));
+    selectionBar.style.top = `${top}px`;
+    selectionBar.style.left = `${left}px`;
+  }
+
+  function syncSelectionBar() {
+    const obj = barTarget();
+    selectionBar.hidden = !obj;
+    if (!obj) return;
+    const tb = activeTextbox();
+    textFormatControls.hidden = !tb;
+    if (tb) syncTextControls(tb);
+    positionSelectionBar();
+  }
+
+  [
+    "selection:created",
+    "selection:updated",
+    "selection:cleared",
+    "text:selection:changed",
+    "text:editing:entered",
+    "text:editing:exited",
+  ].forEach((ev) => canvas.on(ev, syncSelectionBar));
+  canvas.on("after:render", positionSelectionBar);
+  scrollWrap.addEventListener("scroll", positionSelectionBar, { passive: true });
+
+  // Buttons keep the focus where it was: in a text box being typed in,
+  // the highlighted text stays highlighted and typing carries on afterwards
+  selectionBar.addEventListener("mousedown", (e) => {
+    if (e.target.closest("button")) e.preventDefault();
+  });
 
   // ── Text formatting: bold / italic / underline / size ──────────────
-  // A small bar just below the selected text box. With part of the text
-  // highlighted (while typing in the box) it formats only that part,
+  // In the selection bar while a text box is selected. With part of the
+  // text highlighted (while typing in the box) it formats only that part,
   // otherwise the whole box. Measurement labels are excluded: their
   // editor is a plain IText, not a Textbox.
-  const textFormatBar = document.getElementById("text-format-bar");
   const fontSizeInput = document.getElementById("text-font-size");
   const FONT_SIZE_MIN = parseFloat(fontSizeInput.min);
   const FONT_SIZE_MAX = parseFloat(fontSizeInput.max);
@@ -799,7 +855,7 @@
       () => restoreText(tb, before),
       () => restoreText(tb, after),
     );
-    syncTextFormatBar();
+    syncSelectionBar();
   }
 
   function restoreText(tb, snap) {
@@ -807,7 +863,7 @@
     tb.set(props);
     tb.styles = structuredClone(styles);
     relayoutText(tb);
-    syncTextFormatBar();
+    syncSelectionBar();
   }
 
   function toggleTextStyle(name) {
@@ -830,30 +886,7 @@
     setFontSize(rangeStyles(tb)[0].fontSize + delta);
   }
 
-  // Keeps the bar under its box (it lives inside the scrolling canvas
-  // area, so only canvas moves, zooms and resizes need following)
-  function positionTextFormatBar(tb) {
-    const rect = tb.getBoundingRect();
-    const el = canvas.wrapperEl;
-    const gap = 14; // clears the selection's bottom handles
-    let top = el.offsetTop + rect.top + rect.height + gap;
-    // no room below in view: sit above the box instead, clear of the
-    // rotation handle
-    const viewBottom = scrollWrap.scrollTop + scrollWrap.clientHeight;
-    if (top + textFormatBar.offsetHeight > viewBottom)
-      top = Math.max(
-        scrollWrap.scrollTop,
-        el.offsetTop + rect.top - textFormatBar.offsetHeight - 48,
-      );
-    const left = Math.max(scrollWrap.scrollLeft + 4, el.offsetLeft + rect.left);
-    textFormatBar.style.top = `${top}px`;
-    textFormatBar.style.left = `${left}px`;
-  }
-
-  function syncTextFormatBar() {
-    const tb = activeTextbox();
-    textFormatBar.hidden = !tb;
-    if (!tb) return;
+  function syncTextControls(tb) {
     const styles = rangeStyles(tb);
     Object.values(TEXT_TOGGLES).forEach((t) => {
       const on = styles.every((s) => t.isOn(s[t.prop]));
@@ -865,27 +898,8 @@
       const sizes = new Set(styles.map((s) => s.fontSize));
       fontSizeInput.value = sizes.size === 1 ? Math.round(styles[0].fontSize) : "";
     }
-    positionTextFormatBar(tb);
   }
 
-  [
-    "selection:created",
-    "selection:updated",
-    "selection:cleared",
-    "text:selection:changed",
-    "text:editing:entered",
-    "text:editing:exited",
-  ].forEach((ev) => canvas.on(ev, syncTextFormatBar));
-  canvas.on("after:render", () => {
-    const tb = activeTextbox();
-    if (tb && !textFormatBar.hidden) positionTextFormatBar(tb);
-  });
-
-  // Buttons keep the focus in the box being typed in, so the highlighted
-  // text stays highlighted and typing carries on afterwards
-  textFormatBar.addEventListener("mousedown", (e) => {
-    if (e.target.closest("button")) e.preventDefault();
-  });
   Object.entries(TEXT_TOGGLES).forEach(([name, t]) =>
     t.btn.addEventListener("click", () => toggleTextStyle(name)),
   );
@@ -907,7 +921,7 @@
   );
   fontSizeInput.addEventListener("blur", () => {
     sizeTarget = null;
-    syncTextFormatBar();
+    syncSelectionBar();
   });
   fontSizeInput.addEventListener("keydown", (e) => {
     if (e.key !== "Enter" && e.key !== "Escape") return;
@@ -2324,6 +2338,7 @@
     navigator.clipboard?.writeText(text).catch(() => {}); // best effort
   });
   pasteBtn.addEventListener("click", pasteClipboard);
+  document.getElementById("btn-duplicate").addEventListener("click", duplicateSelection);
   document.addEventListener("keydown", (e) => {
     if (e.code !== "KeyD" || (!e.ctrlKey && !e.metaKey) || e.shiftKey) return;
     if (isTypingTarget(e.target)) return;
@@ -2385,5 +2400,42 @@
     saveSketchPanel.hidden = true;
     loadSketchPanel.hidden = !loadSketchPanel.hidden;
     if (!loadSketchPanel.hidden) renderSketchList();
+  });
+
+  // ── «Αρχείο» menu ────────────────────────────────────────────────
+  // Save, load, PNG/PDF export and clear, used once or twice per sketch,
+  // behind one toolbar button. Picking an item closes the menu and runs
+  // the item's own handler (save and load open their panels under it).
+  // A click anywhere else, or Escape, closes the menu and those panels.
+  const fileMenu = document.getElementById("file-menu");
+  const fileMenuBtn = document.getElementById("btn-file-menu");
+  const fileMenuList = document.getElementById("file-menu-list");
+
+  function setFileMenuOpen(open) {
+    fileMenuList.hidden = !open;
+    fileMenuBtn.setAttribute("aria-expanded", String(open));
+  }
+  fileMenuBtn.addEventListener("click", () => {
+    const open = fileMenuList.hidden;
+    saveSketchPanel.hidden = true;
+    loadSketchPanel.hidden = true;
+    setFileMenuOpen(open);
+  });
+  // capture: closes before the item's own handler opens a panel or a confirm
+  fileMenuList.addEventListener("click", (e) => {
+    if (e.target.closest("button")) setFileMenuOpen(false);
+  }, true);
+  document.addEventListener("mousedown", (e) => {
+    if (fileMenu.contains(e.target)) return;
+    setFileMenuOpen(false);
+    saveSketchPanel.hidden = true;
+    loadSketchPanel.hidden = true;
+  });
+  document.addEventListener("keydown", (e) => {
+    if (e.key !== "Escape" || fileMenu.querySelector(":scope > :not([hidden]):not(button)") === null) return;
+    setFileMenuOpen(false);
+    saveSketchPanel.hidden = true;
+    loadSketchPanel.hidden = true;
+    fileMenuBtn.focus();
   });
 })();
