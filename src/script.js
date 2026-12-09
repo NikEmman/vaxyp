@@ -1787,7 +1787,7 @@ if (patchArchive && unseenEntries.some((entry) => patchArchive.contains(entry)))
   patchArchive.open = true;
 
 if (unseenEntries.length) {
-  // the help toggle is what's visible on wide screens, the item on narrow
+  // the help button, and the item inside its menu
   const whatsNewBtns = [helpMenuToggle, document.getElementById("patch-help")];
   whatsNewBtns.forEach((btn) => btn.classList.add("glow-new"));
 
