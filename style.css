@@ -88,50 +88,135 @@ main {
 
 header {
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 1.5em;
   flex-shrink: 0;
+  min-height: 60px;
   background-color: var(--header-bg);
   margin: -2em -2em 0 -2em;
-  padding: 1em 2em;
+  padding: 0 2em;
   color: var(--text-light);
-  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
 .dark header {
-  border-bottom: 1px solid var(--border-color);
+  border-bottom-color: var(--border-color);
 }
 
 header a {
   color: var(--text-light);
   text-decoration: none;
-  font-weight: 900;
+  font-weight: 500;
 }
 
-header a:hover {
-  text-decoration: underline;
+header svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  flex-shrink: 0;
+  padding-right: 1.5em;
+  border-right: 1px solid rgba(255, 255, 255, 0.18);
+  font-weight: 600;
+  font-size: 1.05em;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.brand img {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  object-fit: cover;
+}
+
 .navButtons {
   display: flex;
-  gap: 20px;
+  align-items: center;
+  gap: 0.25em;
+}
+
+/* header links are quiet text items, not the big content buttons */
+header .navButtons a,
+header .navButtons .helpBtn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35em;
+  width: auto;
+  max-width: none;
+  height: 36px;
+  padding: 0 0.85em;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.82);
+  font: inherit;
+  font-size: 0.95em;
+  font-weight: 500;
+  white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    color 0.15s ease;
+}
+
+header .navButtons a:hover,
+header .navButtons .helpBtn:hover,
+.helpMenu.open .helpBtn {
+  background: rgba(255, 255, 255, 0.1);
+  color: #ffffff;
+}
+
+header .navButtons .helpBtn:active {
+  transform: none;
+}
+
+.helpBtn .caret {
+  opacity: 0.75;
+  transition: transform 0.15s ease;
+}
+
+.helpMenu.open .caret {
+  transform: rotate(180deg);
 }
 
 .headerEnd {
   display: flex;
   align-items: center;
-  gap: 1em;
+  gap: 0.5em;
+  margin-left: auto;
+}
+
+/* pages without a headerEnd keep the theme toggle on the right */
+header > .theme-toggle {
+  margin-left: auto;
 }
 
 .settingsLink {
-  padding: 0.4em 0.9em;
-  border: 1px solid rgba(255, 255, 255, 0.35);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45em;
+  height: 36px;
+  padding: 0 0.85em;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 6px;
+  font-size: 0.95em;
   white-space: nowrap;
+  transition:
+    background-color 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .settingsLink:hover {
-  background: rgba(255, 255, 255, 0.12);
-  text-decoration: none;
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.4);
 }
 
 /* Help dropdown: tour, F.A.Q. and patch notes */
@@ -139,15 +224,10 @@ header a:hover {
   position: relative;
 }
 
-.helpMenu .helpBtn {
-  font: inherit;
-  font-weight: bold;
-}
-
 .helpMenuList {
   display: none;
   position: absolute;
-  top: calc(100% + 6px);
+  top: calc(100% + 8px);
   left: 0;
   z-index: 50;
   min-width: 220px;
@@ -266,6 +346,17 @@ header a:hover {
     animation: navDropdown 0.18s ease-out;
   }
 
+  header:has(.nav-toggle) {
+    gap: 0.75em;
+    padding-top: 0.6em;
+    padding-bottom: 0.6em;
+  }
+
+  header:has(.nav-toggle) .brand {
+    padding-right: 0;
+    border-right: none;
+  }
+
   header:has(.nav-toggle) .navButtons a,
   header:has(.nav-toggle) .navButtons .helpBtn {
     width: 100%;
@@ -303,7 +394,7 @@ header a:hover {
 
   header:has(.nav-toggle) .helpMenuList button {
     color: var(--text-light);
-    font-weight: 900;
+    font-weight: 500;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
     padding: 0.9em 0.25em;
   }
@@ -312,9 +403,6 @@ header a:hover {
     background: rgba(255, 255, 255, 0.08);
   }
 
-  .headerEnd {
-    margin-left: auto;
-  }
 }
 /* ── Patch-glow animation ───────────────────────────────────── */
 @keyframes badge-pop {
@@ -380,8 +468,9 @@ header a:hover {
     padding-left: 1em;
     padding-right: 1em;
   }
-  .navButtons {
-    gap: 8px;
+  .brand span,
+  .settingsLink span {
+    display: none;
   }
 }
 /* File Uploader Section */
@@ -1612,20 +1701,6 @@ hr {
 
 /* Media Queries - minimal mobile support */
 @media (max-width: 768px) {
-  header {
-    flex-direction: column;
-    align-items: center;
-    gap: 5px;
-    height: fit-content;
-  }
-  .navButtons {
-    width: 100%;
-    justify-content: space-between;
-  }
-  .theme-toggle {
-    align-self: flex-end;
-    margin-top: 5px;
-  }
   .anakritikoi {
     flex-direction: column;
     align-items: center;
