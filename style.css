@@ -180,7 +180,8 @@ header .navLink svg {
   opacity: 0.75;
 }
 
-/* the section you're in: bright text and a bar on the header's bottom edge */
+/* the section you're in: bright text and a bar under it, kept inside the
+   header so it always sits on the header colour */
 header .navLink[aria-current="page"] {
   color: #ffffff;
   font-weight: 600;
@@ -191,9 +192,9 @@ header .navLink[aria-current="page"]::after {
   position: absolute;
   left: 0.85em;
   right: 0.85em;
-  bottom: -12px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
+  bottom: 1px;
+  height: 2px;
+  border-radius: 2px;
   background: #ffffff;
 }
 
