@@ -34,7 +34,6 @@ import {
   getState,
   getAnakritikoiSelection,
   saveData,
-  initNavMenu,
 } from "./stateManager.js";
 import { initTourGuide } from "./tourGuide.js";
 
@@ -139,8 +138,6 @@ async function handleDocxUpload(event) {
   refreshInitialText();
   renderStatus();
 }
-
-initNavMenu();
 
 // Help dropdown in the header (on narrow screens its items are listed inline)
 const helpMenu = document.getElementById("help-menu");
@@ -1072,8 +1069,9 @@ document.addEventListener(
   (e) => {
     if (!downloadInFlight) return;
     // every report button is .helpBtn.large, as are the two submit buttons
-    // that replace the person a running report is being filled with
-    if (!e.target.closest(".helpBtn.large:not(#help-menu-toggle)")) return;
+    // that replace the person a running report is being filled with; header
+    // links would leave the page and cut the download short
+    if (!e.target.closest(".helpBtn.large, header a")) return;
     e.stopPropagation();
     e.preventDefault();
   },

@@ -144,9 +144,13 @@ header svg {
   gap: 0.25em;
 }
 
+.brand {
+  color: var(--text-light);
+}
+
 /* header links are quiet text items, not the big content buttons */
-header .navButtons a,
-header .navButtons .helpBtn {
+header .navLink {
+  position: relative;
   display: inline-flex;
   align-items: center;
   gap: 0.35em;
@@ -167,18 +171,33 @@ header .navButtons .helpBtn {
     color 0.15s ease;
 }
 
-header .navButtons a:hover,
-header .navButtons .helpBtn:hover,
-.helpMenu.open .helpBtn {
+header .navLink:hover {
   background: rgba(255, 255, 255, 0.1);
   color: #ffffff;
 }
 
-header .navButtons .helpBtn:active {
-  transform: none;
+header .navLink svg {
+  opacity: 0.75;
 }
 
-.helpBtn .caret {
+/* the section you're in: bright text and a bar on the header's bottom edge */
+header .navLink[aria-current="page"] {
+  color: #ffffff;
+  font-weight: 600;
+}
+
+header .navLink[aria-current="page"]::after {
+  content: "";
+  position: absolute;
+  left: 0.85em;
+  right: 0.85em;
+  bottom: -12px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: #ffffff;
+}
+
+.helpToggle .caret {
   opacity: 0.75;
   transition: transform 0.15s ease;
 }
@@ -194,12 +213,7 @@ header .navButtons .helpBtn:active {
   margin-left: auto;
 }
 
-/* pages without a headerEnd keep the theme toggle on the right */
-header > .theme-toggle {
-  margin-left: auto;
-}
-
-.settingsLink {
+.headerBtn {
   display: inline-flex;
   align-items: center;
   gap: 0.45em;
@@ -207,14 +221,20 @@ header > .theme-toggle {
   padding: 0 0.85em;
   border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 6px;
+  background: transparent;
+  color: var(--text-light);
+  font: inherit;
   font-size: 0.95em;
+  font-weight: 500;
   white-space: nowrap;
+  cursor: pointer;
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease;
 }
 
-.settingsLink:hover {
+.headerBtn:hover,
+.helpMenu.open .headerBtn {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.4);
 }
@@ -228,7 +248,7 @@ header > .theme-toggle {
   display: none;
   position: absolute;
   top: calc(100% + 8px);
-  left: 0;
+  right: 0;
   z-index: 50;
   min-width: 220px;
   flex-direction: column;
@@ -357,8 +377,7 @@ header > .theme-toggle {
     border-right: none;
   }
 
-  header:has(.nav-toggle) .navButtons a,
-  header:has(.nav-toggle) .navButtons .helpBtn {
+  header:has(.nav-toggle) .navLink {
     width: 100%;
     max-width: none;
     height: auto;
@@ -368,41 +387,23 @@ header > .theme-toggle {
     color: var(--text-light);
     border-radius: 0;
     border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 0.9em 0.25em;
+    padding: 0.9em 0.85em;
   }
 
-  header:has(.nav-toggle) .navButtons a:hover,
-  header:has(.nav-toggle) .navButtons .helpBtn:hover {
+  header:has(.nav-toggle) .navLink:hover {
     background: rgba(255, 255, 255, 0.08);
     color: var(--text-light);
   }
 
-  /* the help items are listed inline in the menu, no nested dropdown */
-  #help-menu-toggle {
+  /* in the dropdown the current section is marked on its left edge */
+  header:has(.nav-toggle) .navLink[aria-current="page"] {
+    background: rgba(255, 255, 255, 0.1);
+    box-shadow: inset 3px 0 0 #ffffff;
+  }
+
+  header:has(.nav-toggle) .navLink[aria-current="page"]::after {
     display: none;
   }
-
-  header:has(.nav-toggle) .helpMenuList {
-    display: flex;
-    position: static;
-    min-width: 0;
-    padding: 0;
-    border: none;
-    box-shadow: none;
-    background: transparent;
-  }
-
-  header:has(.nav-toggle) .helpMenuList button {
-    color: var(--text-light);
-    font-weight: 500;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
-    padding: 0.9em 0.25em;
-  }
-
-  header:has(.nav-toggle) .helpMenuList button:hover {
-    background: rgba(255, 255, 255, 0.08);
-  }
-
 }
 /* ── Patch-glow animation ───────────────────────────────────── */
 @keyframes badge-pop {
@@ -469,7 +470,7 @@ header > .theme-toggle {
     padding-right: 1em;
   }
   .brand span,
-  .settingsLink span {
+  .headerBtn span {
     display: none;
   }
 }
@@ -1854,12 +1855,6 @@ hr {
     color 0.35s ease,
     border-color 0.35s ease,
     box-shadow 0.35s ease !important;
-}
-
-@media (max-width: 680px) {
-  .navButtons {
-    flex-wrap: wrap;
-  }
 }
 
 /* ── PDF tools: shared pieces ──────────────────────────────────── */

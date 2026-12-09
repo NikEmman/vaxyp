@@ -72,6 +72,8 @@ const guides = {
           showButtons: ["next", "close"],
           onNextClick: clickFormLink,
         },
+        // on narrow screens the link sits in the collapsed menu
+        onHighlightStarted: () => openNavMenu(),
       },
       {
         page: "form",
@@ -95,7 +97,7 @@ const guides = {
       },
       {
         page: "form",
-        element: "header a",
+        element: 'header [data-nav="home"]',
         popover: {
           title: "Ολοκληρώθηκε!",
           description:
@@ -222,6 +224,8 @@ const guides = {
           showButtons: ["next", "close"],
           onNextClick: clickFormLink,
         },
+        // on narrow screens the link sits in the collapsed menu
+        onHighlightStarted: () => openNavMenu(),
       },
       {
         page: "form",
@@ -332,6 +336,8 @@ const guides = {
           description:
             "Για να κρατήσετε τους αστυνομικούς σας στο backup αρχείο data.json πλοηγηθείτε στις Ρυθμίσεις και πατήστε «Αποθήκευση».",
         },
+        // on narrow screens the link sits in the collapsed menu
+        onHighlightStarted: () => openNavMenu(),
       },
     ],
   },
