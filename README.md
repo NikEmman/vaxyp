@@ -4,12 +4,12 @@ This is a tool to help myself and other on day-to-day paper-work of interrogator
 
 ## Work flow
 
-- At the very top users can find localization directions and patch notes.
-- Below that the default starting text of any official interrogation/investigation document, formatting day, month year etc, including two dropdown menus to select the document's authors. A button "Αντιγραφή" will copy that text straight to system's clipboard.
-- After that, there are 2 text areas, one for victim, one for alleged perpetrator. The user copies the text of the ID document of the person of interest from the ID application, and a parsed version is provided to the right, with option for edit and copy to clip board
-- The above parsed persons will then be passed below to the documents, depending on role, some use the victim, some the perpetrator, some both.
-- Clicking the buttons in the "Εκθέσεις" section will download the relevant document in Word format, with the above provided data, to be further processed.
-- Below the person parser, there is the vehicle parser. Copy the vehicle's data from the official Vehicle application and paste it to have it formatted, ready for use in a document.
+- The rail on the left leads to the PDF tools, the accident sketcher, the settings, and "Βοήθεια" with the guided tours, the F.A.Q. and the patch notes.
+- At the top is the clock of the reports, the two investigators (Α΄ and Β΄) and the opening text of any official document, formatted with the current day, month and year. "Αντιγραφή" copies that text to the clipboard. The clock moves on by itself after every report.
+- On the left is the case file: victim, alleged perpetrator, police officer and vehicle. Paste the text copied from the official ID application and it is parsed into an editable paragraph. A case can hold several victims and perpetrators; the documents take the selected one. The case file survives a reload or a visit to another page, and is gone when the tab closes or with "Νέα υπόθεση".
+- On the right are the documents, by type of case, with a search over all of them. The coloured dot says whose data each one takes.
+- Clicking a document downloads it in Word format, filled with the above data, to be further processed.
+- The vehicle works the same way: paste it from the official Vehicle application and use it in the traffic documents or copy its text.
 
 ## Localization
 

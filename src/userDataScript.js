@@ -9,6 +9,7 @@ import {
   joinRankName,
   getOfficerParts,
 } from "./formatters.js";
+import { displayNotification } from "./wordGenerators.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   const pendingTour = getPendingTour();
@@ -23,7 +24,7 @@ document.addEventListener("DOMContentLoaded", () => {
     data.anakritikoi.forEach((value, index) => {
       const sexValue =
         data.anakrSex && data.anakrSex[index] ? data.anakrSex[index] : "Άντρας";
-      addAnakritikoi(getOfficerParts(data, index), sexValue);
+      addAnakritikoi(getOfficerParts(data, index), sexValue, index);
     });
 
     document.getElementById("ypiresia").value = data.ypiresia || "";
@@ -62,7 +63,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!file) return;
 
     if (file.type !== "application/json") {
-      alert("Επιτρέπονται μόνο αρχεία JSON!");
+      displayNotification("Επιτρέπονται μόνο αρχεία JSON.", "error");
       event.target.value = "";
       return;
     }
@@ -79,8 +80,9 @@ document.addEventListener("DOMContentLoaded", () => {
         const hasService = !!result.ypiresia;
 
         if (!hasOfficers || !hasService) {
-          alert(
-            "Σφάλμα: Το αρχείο JSON δεν περιέχει τα απαραίτητα δεδομένα (π.χ. Ανακριτικοί υπάλληλοι).",
+          displayNotification(
+            "Το αρχείο δεν περιέχει τα απαραίτητα στοιχεία (ανακριτικούς και υπηρεσία).",
+            "error",
           );
           return;
         }
@@ -88,111 +90,127 @@ document.addEventListener("DOMContentLoaded", () => {
         localStorage.removeItem("anakr");
         localStorage.setItem("dataObject", JSON.stringify(result));
         populateForm(result);
+        displayNotification("Τα στοιχεία φορτώθηκαν και αποθηκεύτηκαν.");
       } catch (error) {
         console.error("Parsing Error:", error);
-        alert("Το αρχείο δεν είναι έγκυρο JSON.");
+        displayNotification("Το αρχείο δεν είναι έγκυρο JSON.", "error");
       }
     };
     reader.readAsText(file);
   });
 
-  function updateRowLabels() {
-    const rows = document.querySelectorAll(".anakritikoi-row");
-    rows.forEach((row, index) => {
-      row.querySelector(".row-label").textContent = `Ανακριτικός #${index + 1}`;
-    });
-  }
-
-  function textInput(name, placeholder, value, className) {
+  function textInput(name, placeholder, value, label) {
     const input = document.createElement("input");
     input.type = "text";
     input.name = name;
     input.placeholder = placeholder;
     input.value = value || "";
-    input.className = className;
+    input.setAttribute("aria-label", label);
     return input;
   }
 
   // One case (genitive or nominative): rank input + name input side by side
-  function caseGroup(rankInput, nameInput) {
-    const group = document.createElement("div");
+  function caseGroup(title, rankInput, nameInput) {
+    const group = document.createElement("fieldset");
     group.className = "case-group";
-    group.appendChild(rankInput);
-    group.appendChild(nameInput);
+    const legend = document.createElement("legend");
+    legend.textContent = title;
+    group.append(legend, rankInput, nameInput);
     return group;
   }
 
-  function addAnakritikoi(parts = {}, sexValue = "Άντρας") {
-    const container = document.getElementById("anakritikoiList");
-    const rowCount = container.querySelectorAll(".anakritikoi-row").length;
+  function officerRows() {
+    return [...document.querySelectorAll("#anakritikoiList .anakritikoi-row")];
+  }
 
+  // the last investigator cannot go: the reports always need one
+  function syncRemoveButtons() {
+    const rows = officerRows();
+    rows.forEach((row) => {
+      row.querySelector(".linkBtn").disabled = rows.length === 1;
+    });
+  }
+
+  // savedIndex: the investigator's place in the saved list, so that the A/B
+  // choice of the main page can follow them when rows are removed
+  function addAnakritikoi(parts = {}, sexValue = "Άντρας", savedIndex = "") {
     const row = document.createElement("div");
     row.className = "anakritikoi-row";
-    row.dataset.index = rowCount;
+    row.dataset.saved = savedIndex;
 
-    const label = document.createElement("span");
-    label.className = "row-label";
-    label.textContent = `Ανακριτικός #${rowCount + 1}`;
-
-    const fieldsDiv = document.createElement("div");
-    fieldsDiv.className = "row-fields";
-
+    const sex = document.createElement("label");
+    sex.className = "field";
+    const sexTitle = document.createElement("small");
+    sexTitle.textContent = "Φύλο";
     const select = document.createElement("select");
     select.name = "anakrSex[]";
-    const man = document.createElement("option");
-    man.value = "Άντρας";
-    man.textContent = "Άντρας";
-    const woman = document.createElement("option");
-    woman.value = "Γυναίκα";
-    woman.textContent = "Γυναίκα";
-    select.appendChild(man);
-    select.appendChild(woman);
+    ["Άντρας", "Γυναίκα"].forEach((value) => select.add(new Option(value)));
     select.value = sexValue;
+    sex.append(sexTitle, select);
 
-    fieldsDiv.appendChild(select);
-    fieldsDiv.appendChild(
+    const remove = document.createElement("button");
+    remove.type = "button";
+    remove.className = "linkBtn danger";
+    remove.textContent = "Αφαίρεση";
+    remove.addEventListener("click", () => {
+      row.remove();
+      syncRemoveButtons();
+    });
+
+    row.append(
+      sex,
       caseGroup(
-        textInput("rankGen[]", "π.χ. Αρχ/κα", parts.rankGen, "rank-input"),
+        "Γενική",
+        textInput("rankGen[]", "Αρχ/κα", parts.rankGen, "Βαθμός σε γενική"),
         textInput(
           "nameGen[]",
-          "π.χ. ΠΑΠΑΔΟΠΟΥΛΟΥ Νικολάου",
+          "ΠΑΠΑΔΟΠΟΥΛΟΥ Νικολάου",
           parts.nameGen,
-          "name-input",
+          "Ονοματεπώνυμο σε γενική",
         ),
       ),
-    );
-    fieldsDiv.appendChild(
       caseGroup(
-        textInput("rankNom[]", "π.χ. Αρχ/κας", parts.rankNom, "rank-input"),
+        "Ονομαστική",
+        textInput("rankNom[]", "Αρχ/κας", parts.rankNom, "Βαθμός σε ονομαστική"),
         textInput(
           "nameNom[]",
-          "π.χ. ΠΑΠΑΔΟΠΟΥΛΟΣ Νικόλαος",
+          "ΠΑΠΑΔΟΠΟΥΛΟΣ Νικόλαος",
           parts.nameNom,
-          "name-input",
+          "Ονοματεπώνυμο σε ονομαστική",
         ),
       ),
+      remove,
     );
-
-    row.appendChild(label);
-    row.appendChild(fieldsDiv);
-    container.appendChild(row);
+    document.getElementById("anakritikoiList").appendChild(row);
+    syncRemoveButtons();
   }
 
   document
     .getElementById("addAnakritikoi")
-    .addEventListener("click", function () {
-      addAnakritikoi();
-    });
+    .addEventListener("click", () => addAnakritikoi());
 
-  document.getElementById("removeAnakritikoi").addEventListener("click", () => {
-    const container = document.getElementById("anakritikoiList");
-    const rows = container.querySelectorAll(".anakritikoi-row");
-
-    if (rows.length > 1) {
-      container.removeChild(rows[rows.length - 1]);
-      updateRowLabels();
+  // The main page remembers the A and B investigator by their place in the
+  // list; after a removal the places shift, so the choice is moved along.
+  function moveSelection() {
+    const selection = JSON.parse(localStorage.getItem("anakr"));
+    const rows = officerRows();
+    if (selection) {
+      const moved = (saved, fallback) => {
+        const index = rows.findIndex(
+          (row) => row.dataset.saved === String(saved),
+        );
+        return index === -1 ? Math.min(fallback, rows.length - 1) : index;
+      };
+      localStorage.setItem(
+        "anakr",
+        JSON.stringify({
+          aAnakr: moved(selection.aAnakr, 0),
+          bAnakr: moved(selection.bAnakr, 1),
+        }),
+      );
     }
-  });
+    rows.forEach((row, index) => (row.dataset.saved = index));
+  }
 
   document.getElementById("submitForm").addEventListener("click", function () {
     const storedData = JSON.parse(localStorage.getItem("dataObject"));
@@ -240,6 +258,7 @@ document.addEventListener("DOMContentLoaded", () => {
     };
     // Save to local storage
     localStorage.setItem("dataObject", JSON.stringify(data));
+    moveSelection();
 
     // Create a downloadable JSON file
     const blob = new Blob([JSON.stringify(data, null, 2)], {
@@ -252,5 +271,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document.body.appendChild(a);
     a.click();
     document.body.removeChild(a);
+    displayNotification("Αποθηκεύτηκε. Κατέβηκε και το αντίγραφο data.json.");
   });
 });

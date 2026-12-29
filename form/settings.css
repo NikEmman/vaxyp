@@ -1,0 +1,101 @@
+.settings {
+  width: 100%;
+  max-width: 1040px;
+}
+
+.panel {
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+  background-color: var(--background-white);
+}
+.panel h2 {
+  font-size: 1.1rem;
+}
+.panel p {
+  color: var(--text-muted);
+}
+
+.fileUploader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 24px;
+}
+.fileUploader input {
+  max-width: 100%;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: 14px 18px;
+  margin-top: 14px;
+}
+.field small {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
+/* one investigator: sex, then rank and name in each case */
+.anakritikoi-row {
+  display: grid;
+  grid-template-columns: 110px minmax(0, 1fr) minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 12px;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+.case-group {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr);
+  gap: 4px 6px;
+  min-width: 0;
+  border: none;
+}
+.case-group legend {
+  margin-bottom: 4px;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 500;
+}
+#addAnakritikoi {
+  margin-top: 14px;
+}
+
+.saveBar {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: -2em;
+  padding: 14px 0;
+  border-top: 1px solid var(--border-color);
+  background-color: var(--background-light);
+  color: var(--text-muted);
+}
+.saveBar button {
+  padding: 0.65em 1.6em;
+}
+
+@media (max-width: 900px) {
+  .anakritikoi-row {
+    grid-template-columns: minmax(0, 1fr);
+    align-items: stretch;
+  }
+  .anakritikoi-row .linkBtn {
+    justify-self: start;
+  }
+  .saveBar {
+    margin-bottom: -1em;
+  }
+}
+
+/* clear of the save bar */
+#notifications {
+  bottom: 96px;
+}

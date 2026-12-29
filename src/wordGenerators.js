@@ -98,7 +98,8 @@ const NOTIFICATION_ICON_PATHS = {
     "M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z",
 };
 
-export function displayNotification(text, type = "success") {
+// action: { label, run } adds a button, e.g. to undo what was just done
+export function displayNotification(text, type = "success", action = null) {
   const notifications = document.getElementById("notifications");
   const newNotification = document.createElement("div");
   newNotification.classList.add("notification");
@@ -126,40 +127,62 @@ export function displayNotification(text, type = "success") {
   newNotification.appendChild(svg);
   newNotification.appendChild(textSpan);
 
+  if (action) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.textContent = action.label;
+    button.addEventListener("click", () => {
+      newNotification.remove();
+      action.run();
+    });
+    newNotification.appendChild(button);
+  }
+
   notifications.innerHTML = "";
   notifications.appendChild(newNotification);
-  notficationPhaseOut(newNotification);
+  notficationPhaseOut(newNotification, action ? 10000 : 5000);
 }
 //notification fade away timer
-const notficationPhaseOut = (notificationElement) => {
+const notficationPhaseOut = (notificationElement, delay) => {
   setTimeout(() => {
     notificationElement.remove();
-  }, 5000);
+  }, delay);
 };
 
-//copy to clipboard
-export function copyToClipboard(textToCopy) {
-  if (navigator.clipboard) {
-    navigator.clipboard
-      .writeText(textToCopy)
-      .then(() => {
-        console.log("Text copied to clipboard successfully!");
-      })
-      .catch((err) => {
-        console.error("Could not copy text to clipboard: ", err);
-      });
-  } else {
-    // Fallback for older browsers
-    const textArea = document.createElement("textarea");
-    textArea.value = textToCopy;
-    document.body.appendChild(textArea);
-    textArea.select();
-    try {
-      document.execCommand("copy");
-      console.log("Text copied to clipboard using fallback method!");
-    } catch (err) {
-      console.error("Could not copy text using fallback method: ", err);
+//copy to clipboard; the button that asked for it confirms in place
+export async function copyToClipboard(textToCopy, button) {
+  try {
+    if (navigator.clipboard) {
+      await navigator.clipboard.writeText(textToCopy);
+    } else {
+      copyWithTextArea(textToCopy);
     }
-    document.body.removeChild(textArea);
+  } catch (err) {
+    console.error("Could not copy text to clipboard: ", err);
+    displayNotification("Η αντιγραφή απέτυχε.", "error");
+    return;
   }
+  if (button) confirmOnButton(button);
+}
+
+// Fallback for older browsers
+function copyWithTextArea(text) {
+  const textArea = document.createElement("textarea");
+  textArea.value = text;
+  document.body.appendChild(textArea);
+  textArea.select();
+  const copied = document.execCommand("copy");
+  document.body.removeChild(textArea);
+  if (!copied) throw new Error("execCommand copy failed");
+}
+
+function confirmOnButton(button) {
+  if (button.dataset.label) return; // already confirming
+  button.dataset.label = button.textContent;
+  button.style.minWidth = `${button.offsetWidth}px`;
+  button.textContent = "Αντιγράφηκε";
+  setTimeout(() => {
+    button.textContent = button.dataset.label;
+    delete button.dataset.label;
+  }, 1500);
 }

@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html lang="el">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="style.css" />
     <link rel="stylesheet" href="libs/driver/driver.css" />
+    <link rel="stylesheet" href="src/home.css" />
     <link rel="shortcut icon" href="./images/logo.png" type="image/x-icon" />
     <script defer type="module" src="src/script.js"></script>
     <script src="libs/jszip.min.js"></script>
@@ -12,1169 +13,476 @@
     <title>Βοηθ. ΑΞ.ΥΠ</title>
   </head>
 
-  <body>
+  <body class="home">
     <script src="src/themeInit.js"></script>
     <script src="src/navbar.js"></script>
 
     <div id="notifications"></div>
+
+    <!-- the clock of the reports, the investigators and the opening text -->
     <div class="top">
+      <div class="clock">
+        <strong id="clock" title="Ώρα έναρξης της επόμενης έκθεσης"></strong>
+        <div class="clockSide">
+          <span
+            id="time-offset"
+            title="Λεπτά που έχουν προστεθεί από τις εκθέσεις που κατέβηκαν"
+          ></span>
+          <button
+            id="refresh-initial"
+            class="linkBtn"
+            title="Παίρνει την τρέχουσα ώρα και μηδενίζει τους χρόνους των εκθέσεων"
+          >
+            Νέα ώρα
+          </button>
+        </div>
+      </div>
       <div class="topOfficers">
-        <div class="topOfficer">
-          <label for="anakritikos">Ά Ανακριτικός</label>
-          <select name="" id="anakritikos"></select>
+        <div class="field">
+          <label for="anakritikos">Α΄ Ανακριτικός</label>
+          <select id="anakritikos"></select>
         </div>
-        <div class="topOfficer">
+        <div class="field">
           <label for="anakritikos-b">Β΄ Ανακριτικός</label>
-          <select name="" id="anakritikos-b"></select>
+          <select id="anakritikos-b"></select>
         </div>
       </div>
-      <p id="initial" title="Πατήστε για ολόκληρο το κείμενο"></p>
-      <span
-        id="time-offset"
-        title="Λεπτά που έχουν προστεθεί από τις εκθέσεις που κατέβηκαν"
-      ></span>
+      <div class="opening">
+        <button
+          id="initial"
+          aria-expanded="false"
+          title="Πατήστε για ολόκληρο το κείμενο"
+        ></button>
+        <button id="copy-initial" class="btn-secondary">Αντιγραφή</button>
+      </div>
       <button
-        id="refresh-initial"
-        title="Παίρνει την τρέχουσα ώρα και μηδενίζει τους χρόνους των εκθέσεων"
+        id="new-case"
+        class="btn-secondary"
+        title="Αδειάζει πρόσωπα και όχημα και παίρνει νέα ώρα"
       >
-        &#10227; Νέα ώρα
+        Νέα υπόθεση
       </button>
-      <button id="copy-initial">Αντιγραφή</button>
     </div>
 
-    <div class="tabs">
-      <div class="clicked" data-tour-tab="persons">
-        <h2>Μετατροπέας ατόμων</h2>
-      </div>
-      <div class="tab" data-tour-tab="vehicles">
-        <h2>Μετατροπέας οχημάτων</h2>
-      </div>
-      <div class="tab" data-tour-tab="reports">
-        <h2>Εκθέσεις</h2>
-      </div>
-      <div class="tab" data-tour-tab="ids">
-        <h2>Ταυτότητες / Απώλειες</h2>
-      </div>
-    </div>
+    <main class="workspace">
+      <!-- the case file: everyone and everything the documents are filled with -->
+      <section class="caseFile" id="case-file" aria-label="Στοιχεία υπόθεσης">
+        <!-- the two person cards are built by src/people.js -->
+        <div class="card" id="victim-card" data-role="victim"></div>
+        <div class="card" id="suspect-card" data-role="suspect"></div>
 
-    <div class="tabContent">
-      <div class="personsTab data">
-        <div class="tabTitle">
-          <h3>Παθών</h3>
-          <div class="anakritikoi">
-            <div
-              class="segmented"
-              role="radiogroup"
-              aria-label="Τρόπος καταχώρησης παθόντα"
-            >
-              <input type="radio" id="polVictim-yes" name="polVictim" value="yes" checked />
-              <label for="polVictim-yes">Επικόλληση από POL</label>
-              <input type="radio" id="polVictim-no" name="polVictim" value="no" />
-              <label for="polVictim-no">Χειροκίνητα</label>
-            </div>
-            <label class="selectLabel" for="victims"> Επιλογή Παθόντα:</label>
-            <select name="victims" id="victims">
-              <option value="placeholder">Νέος Παθών</option>
-            </select>
-            <button
-              class="deleteBtn"
-              id="remove-victim"
-              title="Αφαιρεί τον επιλεγμένο παθόντα από τη λίστα"
-              disabled
-            >
-              Διαγραφή
-            </button>
+        <div class="card" id="officer-card" data-role="officer">
+          <div class="cardHead">
+            <h2>Αστυνομικός</h2>
+            <button class="iconBtn" id="astynomikos-help" title="Βοήθεια" aria-label="Βοήθεια για τον αστυνομικό">?</button>
           </div>
-        </div>
-        <div class="person flex">
-          <textarea
-            id="taytotita"
-            class="input"
-            placeholder="Αντέγραψε στοιχεία ατόμου και βάλτα εδώ"
-          ></textarea>
-          <form id="dataForm" class="dataForm smallForm hidden">
-            <div class="fields">
-              <div>
-                <label for="nationality">Υπηκοός:</label>
-                <input
-                  type="text"
-                  id="nationality"
-                  name="nationality"
-                  placeholder="Ζουαζηλάνδης"
-                />
-              </div>
-              <div>
-                <label for="surname">Επίθετο:</label>
-                <input
-                  type="text"
-                  id="surname"
-                  name="surname"
-                  placeholder="Doe"
-                />
-              </div>
-              <div>
-                <label for="firstName">Όνομα:</label>
-                <input
-                  type="text"
-                  id="firstName"
-                  name="firstName"
-                  placeholder="John"
-                />
-              </div>
-              <div>
-                <label for="fatherName">Πατρώνυμο:</label>
-                <input
-                  type="text"
-                  id="fatherName"
-                  name="fatherName"
-                  placeholder="Robert"
-                />
-              </div>
-              <div>
-                <label for="motherName">Μητρώνυμο:</label>
-                <input
-                  type="text"
-                  id="motherName"
-                  name="motherName"
-                  placeholder="Anna"
-                />
-              </div>
-              <div>
-                <label for="birthDate">Ημερ/νία Γέννησης</label>
-                <input type="date" id="birthDate" name="birthDate" />
-              </div>
-              <div>
-                <label for="birthPlace">Τόπος Γέννησης:</label>
-                <input
-                  type="text"
-                  id="birthPlace"
-                  name="birthPlace"
-                  placeholder="London"
-                />
-              </div>
-              <div>
-                <label for="docuType">Όνομα εγγρ. ταυτ/σης</label>
-                <input
-                  type="text"
-                  id="docuType"
-                  name="docuType"
-                  placeholder="Διαβατήριο ή Άδεια Παραμονής"
-                />
-              </div>
-              <div>
-                <label for="idNumber">Αριθ. εγγρ. ταυτ/σης</label>
-                <input
-                  type="text"
-                  id="idNumber"
-                  name="idNumber"
-                  placeholder="AA123456789"
-                />
-              </div>
-              <div>
-                <label for="issueDate">Ημερ/νία Έκδοσης</label>
-                <input type="date" id="issueDate" name="issueDate" />
-              </div>
-              <div>
-                <label for="issuingAuthority">Αρχή Έκδοσης:</label>
-                <input
-                  type="text"
-                  id="issuingAuthority"
-                  name="issuingAuthority"
-                  placeholder="Αρχές Ζουαζηλάνδης"
-                />
-              </div>
-              <div>
-                <label for="phoneNumber">Τηλέφωνο:</label>
-                <input
-                  type="text"
-                  id="phoneNumber"
-                  name="phoneNumber"
-                  placeholder="25314 40177"
-                  minlength="10"
-                  maxlength="15"
-                />
-              </div>
-
-              <div>
-                <label for="street">Διευθ/νση κατοικίας:</label>
-                <input
-                  type="text"
-                  id="street"
-                  name="street"
-                  placeholder="Αριστοτέλους"
-                />
-              </div>
-              <div>
-                <label for="streetNumber">Αρ.:</label>
-                <input
-                  type="text"
-                  id="streetNumber"
-                  name="streetNumber"
-                  placeholder="48"
-                />
-              </div>
-              <div>
-                <label for="area">Πόλη κατοικίας</label>
-                <input
-                  type="text"
-                  id="area"
-                  name="area"
-                  placeholder="Αλεξανδρούπολη"
-                />
-              </div>
-              <div>
-                <label for="email">Email:</label>
-                <input
-                  type="email"
-                  id="email"
-                  name="email"
-                  placeholder="johnDoe45@gmail.com"
-                />
-              </div>
-              <div>
-                <label for="sex">Φύλο:</label>
-                <select type="text" id="sex" name="sex">
-                  <option value="Άντρας">Άντρας</option>
-                  <option value="Γυναίκα">Γυναίκα</option>
-                </select>
-              </div>
-              <button class="helpBtn large" type="button" id="submitForm">
-                Μετατροπή
-              </button>
-            </div>
-          </form>
-
-          <div class="format">
-            <button class="helpBtn" id="person-help" title="Βοήθεια">?</button>
-            <p class="arrow">→</p>
-            <button id="person-clear">Εκκαθάριση</button>
-          </div>
-          <textarea class="clipboard-id output"></textarea>
-          <div class="format">
-            <button
-              class="copy-id"
-              title="Αντιγραφή του κειμένου στο 'Πρόχειρο'"
-            >
-              Αντιγραφή
-            </button>
-            <button
-              id="add-victim"
-              title="Κρατά τον παθόντα στη λίστα για όσο είναι ανοιχτή η σελίδα (χάνεται με ανανέωση)"
-            >
-              Κράτα στη λίστα
-            </button>
-          </div>
-        </div>
-        <br />
-        <hr />
-        <div class="tabTitle">
-          <h3>Δράστης</h3>
-          <div class="anakritikoi">
-            <div
-              class="segmented"
-              role="radiogroup"
-              aria-label="Τρόπος καταχώρησης δράστη"
-            >
-              <input type="radio" id="polSuspect-yes" name="polSuspect" value="yes" checked />
-              <label for="polSuspect-yes">Επικόλληση από POL</label>
-              <input type="radio" id="polSuspect-no" name="polSuspect" value="no" />
-              <label for="polSuspect-no">Χειροκίνητα</label>
-            </div>
-            <label class="selectLabel" for="suspects"> Επιλογή Δράστη:</label>
-            <select name="suspects" id="suspects">
-              <option value="placeholder">Νέος Δράστης</option>
-            </select>
-            <button
-              class="deleteBtn"
-              id="remove-suspect"
-              title="Αφαιρεί τον επιλεγμένο δράστη από τη λίστα"
-              disabled
-            >
-              Διαγραφή
-            </button>
-          </div>
-        </div>
-
-        <div class="person flex">
-          <textarea
-            id="taytotita-ypoptos"
-            class="input"
-            placeholder="Αντέγραψε στοιχεία δράστη και βάλτα εδώ"
-          ></textarea>
-          <form id="dataForm-ypoptos" class="dataForm smallForm hidden">
-            <div class="fields">
-              <div>
-                <label for="nationality-ypoptos">Υπηκοός:</label>
-                <input
-                  type="text"
-                  id="nationality-ypoptos"
-                  name="nationality"
-                  placeholder="Ζουαζηλάνδης"
-                />
-              </div>
-              <div>
-                <label for="surname-ypoptos">Επίθετο:</label>
-                <input
-                  type="text"
-                  id="surname-ypoptos"
-                  name="surname"
-                  placeholder="Doe"
-                />
-              </div>
-              <div>
-                <label for="firstName-ypoptos">Όνομα:</label>
-                <input
-                  type="text"
-                  id="firstName-ypoptos"
-                  name="firstName"
-                  placeholder="John"
-                />
-              </div>
-              <div>
-                <label for="fatherName-ypoptos">Πατρώνυμο:</label>
-                <input
-                  type="text"
-                  id="fatherName-ypoptos"
-                  name="fatherName"
-                  placeholder="Robert"
-                />
-              </div>
-              <div>
-                <label for="motherName-ypoptos">Μητρώνυμο:</label>
-                <input
-                  type="text"
-                  id="motherName-ypoptos"
-                  name="motherName"
-                  placeholder="Anna"
-                />
-              </div>
-              <div>
-                <label for="birthDate-ypoptos">Ημερ/νία Γέννησης</label>
-                <input type="date" id="birthDate-ypoptos" name="birthDate" />
-              </div>
-              <div>
-                <label for="birthPlace-ypoptos">Τόπος Γέννησης:</label>
-                <input
-                  type="text"
-                  id="birthPlace-ypoptos"
-                  name="birthPlace"
-                  placeholder="London"
-                />
-              </div>
-              <div>
-                <label for="docuType-ypoptos">Όνομα εγγρ. ταυτ/σης</label>
-                <input
-                  type="text"
-                  id="docuType-ypoptos"
-                  name="docuType"
-                  placeholder="Διαβατήριο ή Άδεια Παραμονής"
-                />
-              </div>
-              <div>
-                <label for="idNumber-ypoptos">Αριθ. εγγρ. ταυτ/σης</label>
-                <input
-                  type="text"
-                  id="idNumber-ypoptos"
-                  name="idNumber"
-                  placeholder="AA123456789"
-                />
-              </div>
-              <div>
-                <label for="issueDate-ypoptos">Ημερ/νία Έκδοσης</label>
-                <input type="date" id="issueDate-ypoptos" name="issueDate" />
-              </div>
-              <div>
-                <label for="issuingAuthority-ypoptos">Αρχή Έκδοσης:</label>
-                <input
-                  type="text"
-                  id="issuingAuthority-ypoptos"
-                  name="issuingAuthority"
-                  placeholder="Αρχές Ζουαζηλάνδης"
-                />
-              </div>
-              <div>
-                <label for="phoneNumber-ypoptos">Τηλέφωνο:</label>
-                <input
-                  type="text"
-                  id="phoneNumber-ypoptos"
-                  name="phoneNumber"
-                  placeholder="25314 40177"
-                  minlength="10"
-                  maxlength="15"
-                />
-              </div>
-
-              <div>
-                <label for="street-ypoptos">Διευθ/νση κατοικίας:</label>
-                <input
-                  type="text"
-                  id="street-ypoptos"
-                  name="street"
-                  placeholder="Αριστοτέλους"
-                />
-              </div>
-              <div>
-                <label for="streetNumber-ypoptos">Αρ.:</label>
-                <input
-                  type="text"
-                  id="streetNumber-ypoptos"
-                  name="streetNumber"
-                  placeholder="48"
-                />
-              </div>
-              <div>
-                <label for="area-ypoptos">Πόλη κατοικίας</label>
-                <input
-                  type="text"
-                  id="area-ypoptos"
-                  name="area"
-                  placeholder="Αλεξανδρούπολη"
-                />
-              </div>
-              <div>
-                <label for="email-ypoptos">Email:</label>
-                <input
-                  type="email"
-                  id="email-ypoptos"
-                  name="email"
-                  placeholder="johnDoe45@gmail.com"
-                />
-              </div>
-              <div>
-                <label for="sex-ypoptos">Φύλο:</label>
-                <select type="text" id="sex-ypoptos" name="sex">
-                  <option value="Άντρας">Άντρας</option>
-                  <option value="Γυναίκα">Γυναίκα</option>
-                </select>
-              </div>
-              <button
-                class="helpBtn large"
-                type="button"
-                id="submitForm-ypoptos"
-              >
-                Μετατροπή
-              </button>
-            </div>
-          </form>
-          <div class="format">
-            <p class="arrow">→</p>
-            <button id="person-ypoptos-clear">Εκκαθάριση</button>
-          </div>
-          <textarea class="clipboard-id-ypoptos output"></textarea>
-          <div class="format">
-            <button
-              class="copy-id-ypoptos"
-              title="Αντιγραφή του κειμένου στο 'Πρόχειρο'"
-            >
-              Αντιγραφή
-            </button>
-            <button
-              id="add-suspect"
-              title="Κρατά τον δράστη στη λίστα για όσο είναι ανοιχτή η σελίδα (χάνεται με ανανέωση)"
-            >
-              Κράτα στη λίστα
-            </button>
-          </div>
-        </div>
-        <br />
-        <hr />
-        <div class="tabTitle">
-          <h3>Αστυνομικός</h3>
-          <div class="anakritikoi">
-            <label class="selectLabel" for="astynomikoi">
-              Επιλογή Αστυνομικού:</label
-            >
-            <select name="astynomikoi" id="astynomikoi">
-              <option value="placeholder">Νέος Αστυνομικός</option>
+          <div class="officerPick">
+            <select id="astynomikoi" aria-label="Επιλογή αστυνομικού">
+              <option value="placeholder">Νέος αστυνομικός</option>
             </select>
             <button
               id="astynomikos-toggle"
+              class="btn-secondary"
               aria-expanded="false"
               aria-controls="astynomikos-body"
             >
-              ✎ Επεξεργασία
-            </button>
-            <button
-              class="helpBtn"
-              id="astynomikos-help"
-              title="Βοήθεια"
-            >
-              ?
+              Επεξεργασία
             </button>
           </div>
-        </div>
-        <div class="person flex officerBody hidden" id="astynomikos-body">
-          <div class="astynomikos-fields">
+          <div class="astynomikos-fields hidden" id="astynomikos-body">
             <div class="astynomikos-name-row">
-              <select id="astynomikos-sex" title="Φύλο">
-                <option value="Άντρας">Άντρας</option>
-                <option value="Γυναίκα">Γυναίκα</option>
-              </select>
+              <div class="field">
+                <label for="astynomikos-sex">Φύλο</label>
+                <select id="astynomikos-sex">
+                  <option value="Άντρας">Άντρας</option>
+                  <option value="Γυναίκα">Γυναίκα</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="astynomikos-rank">Βαθμός</label>
+                <input type="text" id="astynomikos-rank" placeholder="Υ/Α'" />
+              </div>
+              <div class="field wide">
+                <label for="astynomikos-name">ΕΠΩΝΥΜΟ Όνομα</label>
+                <input
+                  type="text"
+                  id="astynomikos-name"
+                  placeholder="ΠΑΠΑΔΟΠΟΥΛΟΣ Νικόλαος"
+                />
+              </div>
+            </div>
+            <div class="field">
+              <label for="astynomikos-ait">Σε αιτιατική (προαιρετικό)</label>
               <input
                 type="text"
-                id="astynomikos-rank"
-                placeholder="π.χ. Υ/Α'"
-                title="Βαθμός"
-              />
-              <input
-                type="text"
-                id="astynomikos-name"
-                placeholder="π.χ. ΠΑΠΑΔΟΠΟΥΛΟΣ Νικόλαος"
-                title="ΕΠΩΝΥΜΟ Όνομα"
+                id="astynomikos-ait"
+                placeholder="Υ/Α' ΠΑΠΑΔΟΠΟΥΛΟ Νικόλαο"
+                title="Βαθμός και ονοματεπώνυμο σε αιτιατική, για τις εκθέσεις σύλληψης (από τον ...)"
               />
             </div>
-            <input
-              type="text"
-              id="astynomikos-ait"
-              placeholder="Αιτιατική (προαιρετικό), π.χ. Υ/Α' ΠΑΠΑΔΟΠΟΥΛΟ Νικόλαο"
-              title="Βαθμός και ονοματεπώνυμο σε αιτιατική, για τις εκθέσεις σύλληψης (από τον ...)"
-            />
-            <textarea
-              class="clipboard-id-astynomikos output"
-              placeholder="Λοιπά στοιχεία, π.χ. γεν ΗΗ/ΜΜ/ΧΧΧΧ στην ..., κάτοικος ..."
-            ></textarea>
-          </div>
-
-          <div class="format">
-            <button
-              class="save-astynomikos"
-              title="Αποθηκεύει τον αστυνομικό στη λίστα για μελλοντική χρήση"
-            >
-              Αποθήκευση
-            </button>
-            <button
-              class="deleteBtn"
-              id="astynomikos-delete"
-              title="Αφαιρεί τον επιλεγμένο αστυνομικό από τη λίστα και τη μνήμη"
-              disabled
-            >
-              Διαγραφή
-            </button>
+            <div class="field">
+              <label for="astynomikos-details">Λοιπά στοιχεία</label>
+              <textarea
+                id="astynomikos-details"
+                class="clipboard-id-astynomikos paper"
+                rows="4"
+                placeholder="γεν ΗΗ/ΜΜ/ΧΧΧΧ στην ..., κάτοικος ..."
+              ></textarea>
+            </div>
+            <div class="cardActions">
+              <button
+                class="save-astynomikos"
+                title="Αποθηκεύει τον αστυνομικό στη λίστα για μελλοντική χρήση"
+              >
+                Αποθήκευση
+              </button>
+              <button
+                class="linkBtn danger"
+                id="astynomikos-delete"
+                title="Αφαιρεί τον επιλεγμένο αστυνομικό από τη λίστα και τη μνήμη"
+                disabled
+              >
+                Διαγραφή
+              </button>
+            </div>
           </div>
         </div>
-      </div>
-      <div class="vehicleTab hidden">
-        <div class="data flex">
+
+        <div class="card" id="vehicle-card" data-role="vehicle">
+          <div class="cardHead">
+            <h2>Όχημα</h2>
+            <button class="iconBtn" id="vehicle-help" title="Βοήθεια" aria-label="Βοήθεια για το όχημα">?</button>
+          </div>
           <textarea
             id="oxima"
-            class="input"
-            placeholder="Αντέγραψε στοιχεία οχήματος και βάλτα εδώ"
+            class="paste"
+            rows="2"
+            aria-label="Στοιχεία οχήματος από το POL"
+            placeholder="Επικολλήστε εδώ το όχημα από το POL"
           ></textarea>
-          <div class="format">
-            <button class="helpBtn" id="vehicle-help" title="Βοήθεια">?</button>
-            <p class="arrow">→</p>
-            <button id="vehicle-clear">Εκκαθάριση</button>
+          <div class="cardFilled hidden" id="vehicle-filled">
+            <p class="personName" id="vehicle-name"></p>
+            <textarea
+              readonly
+              class="clipboard-oxima paper"
+              rows="4"
+              aria-label="Κείμενο οχήματος για τα έγγραφα"
+            ></textarea>
+            <div class="cardActions">
+              <button class="copy-oxima btn-secondary">Αντιγραφή</button>
+              <button class="linkBtn danger" id="vehicle-clear">Αφαίρεση</button>
+            </div>
           </div>
-          <textarea readonly class="clipboard-oxima output"></textarea>
-          <button class="copy-oxima">Αντιγραφή</button>
         </div>
-      </div>
-      <div class="ektheseisTab data hidden">
-        <div class="statusLine">
-          <span>Παθών: <strong data-status="victim"></strong></span>
-          <span>Δράστης: <strong data-status="suspect"></strong></span>
-          <span>Αστυνομικός: <strong data-status="officer"></strong></span>
-          <span>Ώρα εκθέσεων: <strong data-status="time"></strong></span>
-        </div>
-        <!-- case filter hidden until it covers more case types -->
-        <div class="anakritikoi hidden">
-          <label class="selectLabel" for="dikografies"
-            >Επιλέξτε δικογραφία:</label
-          >
-          <select name="dikografies" id="dikografies">
-            <option selected value=""></option>
-            <option value="drugs">Ναρκωτικά</option>
-            <!-- <option value="endo">Ενδοοικογενειακή</option> -->
-          </select>
-        </div>
-        
-        <p>Με χρήση του πεδίου Παθών</p>
-        <div class="buttons">
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="martyra"
-            data-person="victim"
-          >
-            Ένορκη Μάρτυρα
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="martyraDierm"
-            data-person="victim"
-          >
-            Ένορκη με Διερμ.
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="martyra-astynomikos"
-          >
-            Ένορκη Αστυνομικού
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="martyraXoris"
-            data-person="victim"
-          >
-            Μάρτυρα Χωρίς Όρκο
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="katasxesi"
-            data-person="victim"
-          >
-            Παράδ & Κατάσχ
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="apodosi"
-            data-person="victim"
-          >
-            Απόδοσης
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="egxeirisis"
-            data-person="victim"
-          >
-            Έκθεση Εγχείρησης
-          </button>
-        </div>
-        <hr />
-        <p>Με χρήση του πεδίου Δράστης</p>
-        <div class="buttons">
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="syllipsi"
-            data-person="suspect"
-          >
-            Σύλληψης
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="gnostopoiisi"
-            data-person="suspect"
-          >
-            Γνωστοποίηση Δικ.
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="katigoroumenou"
-            data-person="suspect"
-          >
-            Απολογίας
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="katigoroumenouDierm"
-            data-person="suspect"
-          >
-            Απολογία με Διερμ.
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="anomoti"
-            data-person="suspect"
-          >
-            Ανωμοτί
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="praktikoZygisis"
-            data-person="suspect"
-          >
-            Πρακτικό Ζύγισης
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="gnostopoiisiNarkwtikwn"
-            data-person="suspect"
-          >
-            Γνωστοποίηση Ναρκ. Ουσιών
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="ypoptoy"
-            data-person="suspect"
-          >
-            Δελτίο Υπόπτου
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="feromenou"
-            data-person="suspect"
-          >
-            Δελτίο Φερομένου (Δακτυλικά)
-          </button>
-        </div>
+      </section>
 
-        <hr />
-        <p>Ενδοοικογενειακή</p>
-        <div class="buttons">
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="martyra-endooik"
-            data-person="victim"
-          >
-            Ένορκη Αστυνομικού Ενδο.
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="thyma-endooik"
-            data-person="victim"
-          >
-            Χωρίς Όρκο Θύμα
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="iatrodikastiki-endooik"
-            data-person="suspect"
-          >
-            Ιατροδικαστική
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="panicBtn"
-            data-person="victim"
-          >
-            Panic Button
-          </button>
-          <fieldset class="dikografiesHiddable" id="panicEndo">
-            <legend>Θέλει Panic Button:</legend>
-            <div>
-              <input type="radio" id="panicNai" name="panic" value="" checked />
-              <label for="panicNai">Ναι</label>
-            </div>
-            <div>
-              <input type="radio" id="panicOxi" name="panic" value="δεν" />
-              <label for="panicOxi">Όχι</label>
-            </div>
-          </fieldset>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="domi"
-            data-person="victim"
-          >
-            Δομή
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="syllipsiEndo"
-            data-person="suspect"
-          >
-            Σύλληψης
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="afairesi"
-            data-person="suspect"
-          >
-            Έκθεση Αφαίρεσης
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="katasxesiEndo"
-            data-person="victim"
-          >
-            Παράδ & Κατάσχ
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="drastis-endooik"
-            data-person="suspect"
-          >
-            Απολογίας
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="ypoptoyEndo"
-            data-person="suspect"
-          >
-            Δελτίο Στοιχείων
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="simansi"
-            data-person="suspect"
-          >
-            Γ.Ε.Ε.
-          </button>
-          <fieldset class="endoOptions dikografiesHiddable" id="endoOptions">
-            <legend>Στοιχεία για ΒΑΣ, Υποβολή και Αποστολή</legend>
-            <fieldset class="dikografiesHiddable" id="dioksiEndo">
-              <legend>Επιθυμεί ποιν.δίωξη δράστη:</legend>
-
-              <div>
-                <input
-                  type="radio"
-                  id="dioksiNai"
-                  name="dioksi"
-                  value=""
-                  checked
-                />
-                <label for="dioksiNai">Ναι</label>
-              </div>
-
-              <div>
-                <input type="radio" id="dioksiOxi" name="dioksi" value="ΔΕΝ" />
-                <label for="dioksiOxi">Όχι</label>
-              </div>
-            </fieldset>
-            <fieldset class="dikografiesHiddable" id="drastisEndo">
-              <legend>Δράστης αποδέχεται:</legend>
-              <div>
-                <input
-                  type="radio"
-                  id="drastisYes"
-                  name="apodexetai"
-                  value="Yes"
-                />
-                <label for="drastisYes">Ναι</label>
-              </div>
-
-              <div>
-                <input
-                  type="radio"
-                  id="drastisOXi"
-                  value="No"
-                  name="apodexetai"
-                  checked
-                />
-                <label for="drastisOXi">Όχι</label>
-              </div>
-              <div>
-                <input
-                  type="radio"
-                  id="drastisEnMeri"
-                  value="enMeri"
-                  name="apodexetai"
-                />
-                <label for="drastisEnMeri">Έν μέρη</label>
-              </div>
-            </fieldset>
-            <fieldset class="dikografiesHiddable" id="iatrodikEndo">
-              <legend>Χορηγήθηκε Ιατροδικαστική:</legend>
-
-              <div>
-                <input
-                  type="radio"
-                  id="iatrodikNai"
-                  name="iatrodik"
-                  value=""
-                  checked
-                />
-                <label for="iatrodikNai">Ναι</label>
-              </div>
-
-              <div>
-                <input
-                  type="radio"
-                  id="iatrodikOxi"
-                  name="iatrodik"
-                  value="ΔΕΝ"
-                />
-                <label for="iatrodikOxi">Όχι</label>
-              </div>
-            </fieldset>
-            <fieldset class="dikografiesHiddable" id="oploEndo">
-              <legend>Δράστης κατέχει όπλο:</legend>
-
-              <div>
-                <input
-                  type="radio"
-                  id="oploNai"
-                  name="oplo"
-                  value="ΘΕΤΙΚΟ"
-                  checked
-                />
-                <label for="oploNai">Ναι</label>
-              </div>
-
-              <div>
-                <input type="radio" id="oploOxi" name="oplo" value="ΑΡΝΗΤΙΚΟ" />
-                <label for="oploOxi">Όχι</label>
-              </div>
-            </fieldset>
-            <fieldset class="dikografiesHiddable" id="ypotroposEndo">
-              <legend>Δράστης υπότροπος:</legend>
-
-              <div>
-                <input
-                  type="radio"
-                  id="ypotroposNai"
-                  name="ypotropos"
-                  value=""
-                  checked
-                />
-                <label for="ypotroposNai">Ναι</label>
-              </div>
-
-              <div>
-                <input
-                  type="radio"
-                  id="ypotroposOxi"
-                  name="ypotropos"
-                  value="ΔΕΝ"
-                />
-                <label for="ypotroposOxi">Όχι</label>
-              </div>
-            </fieldset>
-            <fieldset class="dikografiesHiddable" id="autoforoEndo">
-              <legend>Στα πλαίσια αυτοφώρου:</legend>
-
-              <div>
-                <input
-                  type="radio"
-                  id="autoforoNai"
-                  name="autoforo"
-                  value="true"
-                  checked
-                />
-                <label for="autoforoNai">Ναι</label>
-              </div>
-
-              <div>
-                <input
-                  type="radio"
-                  id="autoforoOxi"
-                  name="autoforo"
-                  value="false"
-                />
-                <label for="autoforoOxi">Όχι</label>
-              </div>
-            </fieldset>
-            <div class="protokolo-container dikografiesHiddable" id="protokEndo">
-              <label for="protokoloEndo">Αρ. πρωτοκόλλου 1049/2/</label>
-              <input type="text" id="protokoloEndo" />
-            </div>
-          </fieldset>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="vasEndo"
-            data-person="suspect"
-          >
-            ΒΑΣ
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="ypovoliEndo"
-            data-person="victim"
-          >
-            Υποβολή προανακριτικού
-          </button>
-          <button
-            class="helpBtn large dikografiesHiddable"
-            id="apostoliEndo"
-            data-person="victim"
-          >
-            Αποστολή συνοδείας
-          </button>
-        </div>
-        <hr />
-        <p>Τροχονομικά</p>
-        <div class="buttons">
-          <button
-            class="helpBtn large"
-            id="deltioDiereynisis"
-            data-person="suspect"
-          >
-            Δελτίο Διερεύνησης Μέθης
-          </button>
-          <button
-            class="helpBtn large"
-            id="deltioKatagrafisMethis"
-            data-person="suspects"
-          >
-            Δελτίο Καταγραφής Μέθης
-          </button>
-          <button
-            class="helpBtn large"
-            id="prosdiorismosAlkoolis"
-            data-person="suspect"
-          >
-            Έκθεση Προσδιορισμού Αλκοόλης
-          </button>
-          <button
-            class="helpBtn large"
-            id="syllipsiAutoforo"
-            data-person="suspect"
-          >
-            Σύλληψη Επ' Αυτοφώρω
-          </button>
-          <button
-            class="helpBtn large"
-            id="pliroforiakoD33"
-            data-person="suspect"
-          >
-            Πληροφοριακό
-          </button>
-          <button
-            class="helpBtn large"
-            id="akinitopoiisi"
-            data-person="suspect"
-          >
-            Έκθεση Ακινητοποίησης
-          </button>
-          <button
-            class="helpBtn large"
-            id="iatrikiVevaiosi"
-            data-person="victim"
-          >
-            Αίτηση Ιατρικής Βεβαίωσης
-          </button>
-        </div>
-        <hr>
-        <p>Με Εκθέσεις-πρότυπα χρήστη</p>
-        <div class="customDocs">
-          <label class="selectLabel" for="docx-replacement-source"
-            >Με όνομα:</label
-          >
-          <select id="docx-replacement-source">
-            <option value="victimData" selected>Παθών</option>
-            <option value="ypoptosData">Δράστης</option>
-          </select>
-          <label class="selectLabel" for="docx-file-input"
-            >Επιλέξτε αρχεία .docx:</label
-          >
-          <input type="file" id="docx-file-input" accept=".docx" multiple />
-          <button class="helpBtn" id="docx-help" title="Βοήθεια">?</button>
-        </div>
-      </div>
-      <div class="ypiresiakoTab hidden">
-        <div class="data">
-          <div class="statusLine">
-            <span>Με στοιχεία Παθόντα: <strong data-status="victim"></strong></span>
+      <!-- the documents: one button each, filtered by type of case. data-cat
+           names the types a document belongs to, data-person who it needs -->
+      <section class="documents" id="documents" aria-label="Έγγραφα">
+        <div class="docsBar">
+          <div class="cats" id="cats" role="group" aria-label="Είδος υπόθεσης">
+            <button data-show="basic">Βασικά</button>
+            <button data-show="drugs">Ναρκωτικά</button>
+            <button data-show="endo">Ενδοοικογενειακή</button>
+            <button data-show="traffic">Τροχονομικά</button>
+            <button data-show="ids">Ταυτότητες / Απώλειες</button>
+            <button data-show="custom">Δικά μου πρότυπα</button>
           </div>
-          <p hidden id="ypiresiako-title">Υπηρεσιακό Σημείωμα</p>
-          <p hidden id="ypefthini-title">Υπεύθυνη Δήλωση</p>
-          <section class="idCard">
+          <input
+            type="search"
+            id="doc-search"
+            placeholder="Αναζήτηση εγγράφου"
+            aria-label="Αναζήτηση εγγράφου σε όλες τις κατηγορίες"
+            title="Ψάχνει σε όλες τις κατηγορίες (πλήκτρο /)"
+          />
+        </div>
+
+        <div class="docsList" id="docs-list">
+          <p class="noDocs hidden" id="no-docs">
+            Κανένα έγγραφο δεν ταιριάζει στην αναζήτηση.
+          </p>
+
+          <section class="docGroup" data-cat="basic drugs">
+            <h3>Παθών και μάρτυρες</h3>
+            <div class="docs">
+              <button class="doc" id="martyra" data-person="victim" data-cat="basic drugs">Ένορκη εξέταση μάρτυρα</button>
+              <button class="doc" id="martyraXoris" data-person="victim" data-cat="basic">Εξέταση μάρτυρα χωρίς όρκο</button>
+              <button class="doc" id="martyraDierm" data-person="victim" data-cat="basic">Ένορκη εξέταση με διερμηνέα</button>
+              <button class="doc" id="martyra-astynomikos" data-uses="officer" data-cat="basic">Ένορκη εξέταση αστυνομικού</button>
+              <button class="doc" id="katasxesi" data-person="victim" data-cat="basic drugs">Παράδοση και κατάσχεση</button>
+              <button class="doc" id="apodosi" data-person="victim" data-cat="basic">Έκθεση απόδοσης</button>
+              <button class="doc" id="egxeirisis" data-person="victim" data-cat="basic">Έκθεση εγχείρισης</button>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="basic drugs">
+            <h3>Δράστης</h3>
+            <div class="docs">
+              <button class="doc" id="syllipsi" data-person="suspect" data-cat="basic drugs">Έκθεση σύλληψης</button>
+              <button class="doc" id="gnostopoiisi" data-person="suspect" data-cat="basic drugs">Γνωστοποίηση δικαιωμάτων</button>
+              <button class="doc" id="katigoroumenou" data-person="suspect" data-cat="basic drugs">Απολογία κατηγορουμένου</button>
+              <button class="doc" id="katigoroumenouDierm" data-person="suspect" data-cat="basic">Απολογία με διερμηνέα</button>
+              <button class="doc" id="anomoti" data-person="suspect" data-cat="basic">Ανωμοτί εξέταση</button>
+              <button class="doc" id="praktikoZygisis" data-person="suspect" data-cat="drugs">Πρακτικό ζύγισης</button>
+              <button class="doc" id="gnostopoiisiNarkwtikwn" data-person="suspect" data-cat="drugs">Γνωστοποίηση ναρκωτικών ουσιών</button>
+              <button class="doc" id="ypoptoy" data-person="suspect" data-cat="basic drugs">Δελτίο υπόπτου</button>
+              <button class="doc" id="feromenou" data-person="suspect" data-cat="basic drugs">Δελτίο φερομένου (δακτυλικά)</button>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="endo">
+            <h3>Ενδοοικογενειακή: θύμα και μάρτυρες</h3>
+            <div class="docs">
+              <button class="doc" id="thyma-endooik" data-person="victim" data-cat="endo">Εξέταση θύματος χωρίς όρκο</button>
+              <button class="doc" id="martyra-endooik" data-person="victim" data-cat="endo">Ένορκη εξέταση αστυνομικού</button>
+              <button class="doc" id="katasxesiEndo" data-person="victim" data-cat="endo">Παράδοση και κατάσχεση</button>
+              <button class="doc" id="domi" data-person="victim" data-cat="endo">Δήλωση για δομή</button>
+              <button class="doc" id="panicBtn" data-person="victim" data-cat="endo">Panic Button</button>
+            </div>
+            <div class="options">
+              <div class="option" role="radiogroup" aria-labelledby="panic-label">
+                <span id="panic-label">Θέλει Panic Button</span>
+                <div class="segmented">
+                  <input type="radio" id="panicNai" name="panic" value="" checked />
+                  <label for="panicNai">Ναι</label>
+                  <input type="radio" id="panicOxi" name="panic" value="δεν" />
+                  <label for="panicOxi">Όχι</label>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="endo">
+            <h3>Ενδοοικογενειακή: δράστης</h3>
+            <div class="docs">
+              <button class="doc" id="syllipsiEndo" data-person="suspect" data-cat="endo">Έκθεση σύλληψης</button>
+              <button class="doc" id="drastis-endooik" data-person="suspect" data-cat="endo">Απολογία κατηγορουμένου</button>
+              <button class="doc" id="afairesi" data-person="suspect" data-cat="endo">Έκθεση αφαίρεσης</button>
+              <button class="doc" id="iatrodikastiki-endooik" data-person="suspect" data-cat="endo">Ιατροδικαστική παραγγελία</button>
+              <button class="doc" id="ypoptoyEndo" data-person="suspect" data-cat="endo">Δελτίο στοιχείων</button>
+              <button class="doc" id="simansi" data-person="suspect" data-cat="endo">Έγγραφο προς Γ.Ε.Ε.</button>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="endo">
+            <h3>Ενδοοικογενειακή: διαβίβαση</h3>
+            <p class="groupNote">Οι απαντήσεις περνάνε στα τρία έγγραφα από κάτω.</p>
+            <div class="options" id="endoOptions">
+              <div class="option" role="radiogroup" aria-labelledby="dioksi-label">
+                <span id="dioksi-label">Επιθυμεί ποινική δίωξη</span>
+                <div class="segmented">
+                  <input type="radio" id="dioksiNai" name="dioksi" value="" checked />
+                  <label for="dioksiNai">Ναι</label>
+                  <input type="radio" id="dioksiOxi" name="dioksi" value="ΔΕΝ" />
+                  <label for="dioksiOxi">Όχι</label>
+                </div>
+              </div>
+              <div class="option" role="radiogroup" aria-labelledby="apodexetai-label">
+                <span id="apodexetai-label">Ο δράστης αποδέχεται</span>
+                <div class="segmented">
+                  <input type="radio" id="drastisYes" name="apodexetai" value="Yes" />
+                  <label for="drastisYes">Ναι</label>
+                  <input type="radio" id="drastisEnMeri" name="apodexetai" value="enMeri" />
+                  <label for="drastisEnMeri">Εν μέρει</label>
+                  <input type="radio" id="drastisOXi" name="apodexetai" value="No" checked />
+                  <label for="drastisOXi">Όχι</label>
+                </div>
+              </div>
+              <div class="option" role="radiogroup" aria-labelledby="iatrodik-label">
+                <span id="iatrodik-label">Χορηγήθηκε ιατροδικαστική</span>
+                <div class="segmented">
+                  <input type="radio" id="iatrodikNai" name="iatrodik" value="" checked />
+                  <label for="iatrodikNai">Ναι</label>
+                  <input type="radio" id="iatrodikOxi" name="iatrodik" value="ΔΕΝ" />
+                  <label for="iatrodikOxi">Όχι</label>
+                </div>
+              </div>
+              <div class="option" role="radiogroup" aria-labelledby="oplo-label">
+                <span id="oplo-label">Ο δράστης κατέχει όπλο</span>
+                <div class="segmented">
+                  <input type="radio" id="oploNai" name="oplo" value="ΘΕΤΙΚΟ" checked />
+                  <label for="oploNai">Ναι</label>
+                  <input type="radio" id="oploOxi" name="oplo" value="ΑΡΝΗΤΙΚΟ" />
+                  <label for="oploOxi">Όχι</label>
+                </div>
+              </div>
+              <div class="option" role="radiogroup" aria-labelledby="ypotropos-label">
+                <span id="ypotropos-label">Ο δράστης είναι υπότροπος</span>
+                <div class="segmented">
+                  <input type="radio" id="ypotroposNai" name="ypotropos" value="" checked />
+                  <label for="ypotroposNai">Ναι</label>
+                  <input type="radio" id="ypotroposOxi" name="ypotropos" value="ΔΕΝ" />
+                  <label for="ypotroposOxi">Όχι</label>
+                </div>
+              </div>
+              <div class="option" role="radiogroup" aria-labelledby="autoforo-label">
+                <span id="autoforo-label">Στα πλαίσια αυτοφώρου</span>
+                <div class="segmented">
+                  <input type="radio" id="autoforoNai" name="autoforo" value="true" checked />
+                  <label for="autoforoNai">Ναι</label>
+                  <input type="radio" id="autoforoOxi" name="autoforo" value="false" />
+                  <label for="autoforoOxi">Όχι</label>
+                </div>
+              </div>
+              <div class="option">
+                <label for="protokoloEndo">Αρ. πρωτοκόλλου 1049/2/</label>
+                <input type="text" id="protokoloEndo" />
+              </div>
+            </div>
+            <div class="docs">
+              <button class="doc" id="vasEndo" data-person="suspect" data-cat="endo">ΒΑΣ</button>
+              <button class="doc" id="ypovoliEndo" data-person="victim" data-cat="endo">Υποβολή προανακριτικού</button>
+              <button class="doc" id="apostoliEndo" data-person="victim" data-cat="endo">Αποστολή συνοδείας</button>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="traffic">
+            <h3>Οδήγηση υπό μέθη</h3>
+            <p class="groupNote" id="traffic-vehicle"></p>
+            <div class="docs">
+              <button class="doc" id="deltioDiereynisis" data-person="suspect" data-cat="traffic">Δελτίο διερεύνησης μέθης</button>
+              <button class="doc" id="prosdiorismosAlkoolis" data-person="suspect" data-cat="traffic">Έκθεση προσδιορισμού αλκοόλης</button>
+              <button class="doc" id="syllipsiAutoforo" data-person="suspect" data-cat="traffic">Σύλληψη επ' αυτοφώρω</button>
+              <button class="doc" id="pliroforiakoD33" data-person="suspect" data-cat="traffic">Πληροφοριακό (Δ-33)</button>
+              <button class="doc" id="akinitopoiisi" data-person="suspect" data-cat="traffic">Έκθεση ακινητοποίησης</button>
+              <button class="doc" id="deltioKatagrafisMethis" data-person="suspects" data-cat="traffic" title="Περιλαμβάνει όλους τους δράστες του φακέλου">Δελτίο καταγραφής μέθης (όλοι οι δράστες)</button>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="traffic">
+            <h3>Τροχαίο με τραυματία</h3>
+            <div class="docs">
+              <button class="doc" id="iatrikiVevaiosi" data-person="victim" data-cat="traffic">Αίτηση ιατρικής βεβαίωσης</button>
+            </div>
+          </section>
+
+          <section class="docGroup" data-cat="ids">
             <h3>Δήλωση απώλειας</h3>
-            <div class="idCardBody">
-              <div class="idCardInputs">
-                <div class="protokolo-container">
-                  <label for="protokolo">Αρ. πρωτοκόλλου 3005/4/</label>
-                  <input type="text" id="protokolo" />
-                </div>
-                <textarea
-                  class="input"
-                  id="apolesthen"
-                  placeholder="Απωλεσθέντα"
-                ></textarea>
+            <p class="groupNote">Ο πολίτης καταχωρείται στον φάκελο ως «Παθών».</p>
+            <div class="inputs">
+              <div class="field">
+                <label for="protokolo">Αρ. πρωτοκόλλου 3005/4/</label>
+                <input type="text" id="protokolo" />
               </div>
-              <div class="idCardActions">
-                <button
-                  class="helpBtn large"
-                  id="ypiresiako"
-                  data-person="victim"
-                >
-                  Υπηρεσιακό Σημείωμα
-                </button>
-                <button
-                  class="helpBtn large"
-                  id="ypefthini"
-                  data-person="victim"
-                >
-                  Υπεύθυνη Δήλωση
-                </button>
+              <div class="field wide">
+                <label for="apolesthen">Απολεσθέντα</label>
+                <textarea id="apolesthen" rows="2"></textarea>
               </div>
             </div>
+            <div class="docs">
+              <button class="doc" id="ypiresiako" data-person="victim" data-cat="ids">Υπηρεσιακό σημείωμα</button>
+              <button class="doc" id="ypefthini" data-person="victim" data-cat="ids">Υπεύθυνη δήλωση</button>
+            </div>
           </section>
-          <section class="idCard">
-            <h3>Έκδοση Ταυτότητας</h3>
-            <div class="idCardBody">
-              <div class="idCardInputs">
-                <div>
-                  <label for="newId">Νέος αριθμός Δ.Τ.</label>
-                  <input id="newId" type="text" placeholder="A01982834" />
-                </div>
-                <div>
-                  <label for="n">Λόγος έκδοσης</label>
-              <select id="n" name="reason">
-                <option value="1">1. ΑΠΩΛΕΙΑ</option>
-                <option value="2">2. ΚΛΟΠΗ</option>
-                <option value="3">3. ΦΘΟΡΑ</option>
-                <option value="4">4. ΜΕΤΑΒΟΛΗ ΣΤΟΙΧΕΙΩΝ</option>
-                <option selected value="5">
-                  5. ΑΝΤΙΚΑΤΑΣΤΑΣΗ ΠΑΛΑΙΟΥ ΤΥΠΟΥ Δ.Τ.
-                </option>
-                <option value="6">6. ΛΗΞΗ ΙΣΧΥΟΣ Δ.Τ.</option>
-                <option value="7">
-                  7. ΚΑΤΑΤΑΞΗ ΣΕ ΕΝΟΠΛΕΣ ΔΥΝΑΜΕΙΣ ΚΑΙ ΣΩΜΑΤΑ ΑΣΦΑΛΕΙΑΣ
-                </option>
-                <option value="8">8. ΑΠΟΒΟΛΗ ΙΘΑΓΕΝΕΙΑΣ</option>
-                <option value="9">9. ΑΠΟΠΟΙΗΣΗ ΙΘΑΓΕΝΕΙΑΣ</option>
-                <option value="10">10. ΕΚΠΤΩΣΗ ΙΘΑΓΕΝΕΙΑΣ</option>
-                <option value="11">11. ΚΑΤΑΣΧΕΣΗ - ΔΗΜΕΥΣΗ</option>
-                <option value="12">12. ΘΑΝΑΤΟΣ</option>
-              </select>
-                </div>
-                <div class="changeDate hidden">
-                  <label for="newIdAppDate">Ημερομηνία ακύρωσης</label>
-                  <input id="newIdAppDate" type="text" placeholder="22/07/2025" />
-                </div>
+
+          <section class="docGroup" data-cat="ids">
+            <h3>Έκδοση ταυτότητας</h3>
+            <div class="inputs">
+              <div class="field">
+                <label for="newId">Νέος αριθμός Δ.Τ.</label>
+                <input id="newId" type="text" placeholder="A01982834" />
               </div>
-              <div class="idCardActions">
-                <button
-                  class="helpBtn large"
-                  id="a130"
-                  data-person="victim"
-                >
-                  Α 130-2
-                </button>
-                <button
-                  class="helpBtn large"
-                  id="ypefthiniDAT"
-                  data-person="victim"
-                >
-                  Υ/Δ Απώλειας ΔΑΤ
-                </button>
+              <div class="field wide">
+                <label for="n">Λόγος έκδοσης</label>
+                <select id="n" name="reason">
+                  <option value="1">1. ΑΠΩΛΕΙΑ</option>
+                  <option value="2">2. ΚΛΟΠΗ</option>
+                  <option value="3">3. ΦΘΟΡΑ</option>
+                  <option value="4">4. ΜΕΤΑΒΟΛΗ ΣΤΟΙΧΕΙΩΝ</option>
+                  <option selected value="5">5. ΑΝΤΙΚΑΤΑΣΤΑΣΗ ΠΑΛΑΙΟΥ ΤΥΠΟΥ Δ.Τ.</option>
+                  <option value="6">6. ΛΗΞΗ ΙΣΧΥΟΣ Δ.Τ.</option>
+                  <option value="7">7. ΚΑΤΑΤΑΞΗ ΣΕ ΕΝΟΠΛΕΣ ΔΥΝΑΜΕΙΣ ΚΑΙ ΣΩΜΑΤΑ ΑΣΦΑΛΕΙΑΣ</option>
+                  <option value="8">8. ΑΠΟΒΟΛΗ ΙΘΑΓΕΝΕΙΑΣ</option>
+                  <option value="9">9. ΑΠΟΠΟΙΗΣΗ ΙΘΑΓΕΝΕΙΑΣ</option>
+                  <option value="10">10. ΕΚΠΤΩΣΗ ΙΘΑΓΕΝΕΙΑΣ</option>
+                  <option value="11">11. ΚΑΤΑΣΧΕΣΗ - ΔΗΜΕΥΣΗ</option>
+                  <option value="12">12. ΘΑΝΑΤΟΣ</option>
+                </select>
+              </div>
+              <div class="field changeDate hidden">
+                <label for="newIdAppDate">Ημερομηνία ακύρωσης</label>
+                <input id="newIdAppDate" type="text" placeholder="22/07/2025" />
+              </div>
+            </div>
+            <div class="docs">
+              <button class="doc" id="a130" data-person="victim" data-cat="ids">Α 130-2</button>
+              <button class="doc" id="ypefthiniDAT" data-person="victim" data-cat="ids">Υπεύθυνη δήλωση απώλειας Δ.Α.Τ.</button>
+            </div>
+          </section>
+
+          <section class="docGroup customDocs" data-cat="custom">
+            <h3>Δικά μου πρότυπα</h3>
+            <p class="groupNote">
+              Ανεβάστε τις δικές σας εκθέσεις Word και κατεβαίνουν συμπληρωμένες,
+              με τη σειρά του ονόματός τους.
+              <button class="linkBtn" id="docx-help">Πώς φτιάχνω πρότυπο;</button>
+            </p>
+            <div class="inputs">
+              <div class="field">
+                <label for="docx-replacement-source">Με στοιχεία από</label>
+                <select id="docx-replacement-source">
+                  <option value="victimData" selected>Παθόντα</option>
+                  <option value="ypoptosData">Δράστη</option>
+                </select>
+              </div>
+              <div class="field wide">
+                <label for="docx-file-input">Αρχεία .docx (επιλογή ή σύρσιμο εδώ)</label>
+                <input type="file" id="docx-file-input" accept=".docx" multiple />
               </div>
             </div>
           </section>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
     <!-- modals -->
     <dialog id="person-dialog">
       <div class="container">
-        <p class="closeModal" id="person-close">&times;</p>
-        <img src="./images/tautotita.jpg" alt="photo from id app" />
+        <button class="closeModal" id="person-close" aria-label="Κλείσιμο">&times;</button>
+        <h2>Παθών και δράστης</h2>
+        <img src="./images/tautotita.jpg" alt="Η καρτέλα ατόμου στην εφαρμογή Ταυτότητες, με επιλεγμένο το κείμενο" />
         <ol>
           <li>
-            Ανιγράψτε από την εφαρμογή Ταυτότητες το κείμενο, όπως δείχει η φωτό
+            Αντιγράψτε από την εφαρμογή Ταυτότητες το κείμενο, όπως δείχνει η
+            φωτογραφία
           </li>
-          <li>Κάντε "Επικόληση"(ctrl + v) στο αριστερά πεδίο</li>
+          <li>Επικολλήστε το (Ctrl+V) στην κάρτα του παθόντα ή του δράστη</li>
           <li>
-            Η μετατροπή γίνεται αυτόματα, τα στοιχεία περνάνε σε όλα τα έγγραφα
-            πιο κάτω.
+            Η μετατροπή γίνεται αυτόματα. Το κείμενο διορθώνεται επί τόπου, και
+            όπως το αφήσετε περνάει στα έγγραφα
           </li>
           <li>
-            Πάτα στο κουμπί αντιγραφή και τα στοιχεία βρίσκονται στο "πρόχειρο"
-            του υπολογιστή, κάνε απλά επικόλληση στο word που θες.
+            Για δεύτερο άτομο πατήστε «Προσθήκη». Όλοι μένουν στον φάκελο, και
+            τα έγγραφα παίρνουν όποιον έχετε επιλέξει
+          </li>
+          <li>
+            Τα άτομα μένουν μέχρι να κλείσετε την καρτέλα του browser ή να
+            πατήσετε «Νέα υπόθεση»
           </li>
         </ol>
         <hr />
         <img
           src="./images/xartografisi.png"
-          alt="photo from xartografisi app"
+          alt="Η καρτέλα αλλοδαπού στην εφαρμογή Χαρτογράφηση"
         />
         <ul>
           <li>
             Κάντε το ίδιο αν πρόκειται για αλλοδαπό, από την εφαρμογή
-            χαρτογράφηση
+            Χαρτογράφηση
           </li>
+          <li>Αν δεν υπάρχει πουθενά στο POL, πατήστε «Χειροκίνητα»</li>
         </ul>
       </div>
     </dialog>
     <dialog id="astynomikos-dialog">
       <div class="container">
-        <p class="closeModal" id="astynomikos-close">&times;</p>
-
+        <button class="closeModal" id="astynomikos-close" aria-label="Κλείσιμο">&times;</button>
+        <h2>Αστυνομικός</h2>
         <ol>
-          <li>Από το μενού επιλέξτε "Νέος Αστυνομικός"</li>
+          <li>Από το μενού επιλέξτε «Νέος αστυνομικός»</li>
           <li>
-            Συμπληρώστε τον βαθμό (π.χ. Υ/Α') και το ΕΠΩΝΥΜΟ Όνομα στα δύο
-            πεδία, και τα λοιπά στοιχεία στο κείμενο από κάτω
+            Συμπληρώστε τον βαθμό (π.χ. Υ/Α') και το ΕΠΩΝΥΜΟ Όνομα, και τα
+            λοιπά στοιχεία στο κείμενο από κάτω
           </li>
           <li>
             Επιλέξτε το φύλο, ώστε τα άρθρα στις εκθέσεις να είναι σωστά (ο/η,
@@ -1184,9 +492,9 @@
           </li>
           <li>
             Αν έχετε έτοιμο ολόκληρο κείμενο (βαθμός ΕΠΩΝΥΜΟ Όνομα, γεν ...),
-            αφήστε κενά τα δύο πεδία, αντικαταστήστε όλο το κείμενο με
-            επικόλληση και θα χωριστεί αυτόματα στο πρώτο κόμμα. Ελέγξτε ότι
-            ο βαθμός χωρίστηκε σωστά
+            αφήστε κενά τα δύο πεδία, αντικαταστήστε όλα τα «Λοιπά στοιχεία» με
+            επικόλληση και θα χωριστεί αυτόματα στο πρώτο κόμμα. Ελέγξτε ότι ο
+            βαθμός χωρίστηκε σωστά
           </li>
           <li>
             Το κείμενο αυτό θα περάσει, με λίγες τροποποιήσεις ανάλογα το
@@ -1194,52 +502,54 @@
             παράδοσης/κατάσχεσης
           </li>
           <li>
-            Πατήστε "Αποθήκευση" αν θέλετε να κρατήσετε τα στοιχεία στο
+            Πατήστε «Αποθήκευση» αν θέλετε να κρατήσετε τα στοιχεία στο
             browser. Αν έχετε επιλέξει ήδη αποθηκευμένο αστυνομικό, το κουμπί
-            γίνεται "Ενημέρωση" και αντικαθιστά τα στοιχεία του
+            γίνεται «Ενημέρωση» και αντικαθιστά τα στοιχεία του
           </li>
           <li>
-            Αν θέλετε να τα κρατήσετε και σε backup, πλοηγηθείτε στη
-            <a href="form/">Ρυθμίσεις</a> και πατήστε Αποθήκευση για να
+            Αν θέλετε να τα κρατήσετε και σε backup, πηγαίνετε στις
+            <a href="form/">Ρυθμίσεις</a> και πατήστε «Αποθήκευση» για να
             δημιουργήσετε ένα νέο data.json που θα περιέχει και τους
             αστυνομικούς σας
           </li>
           <li>
-            Απο το μενού αριστερά μπορείτε να επιλέξετε από τους αποθηκευμένους
-            αστυνομικούς
-          </li>
-          <li>
-            Εάν θέλετε να διαγράψετε κάποιον, επιλέξτε τον από το μενού και
-            πατήστε "Διαγραφή"
+            Για να διαγράψετε κάποιον, επιλέξτε τον από το μενού, πατήστε
+            «Επεξεργασία» και μετά «Διαγραφή»
           </li>
         </ol>
       </div>
     </dialog>
     <dialog id="vehicle-dialog">
       <div class="container">
-        <p class="closeModal" id="vehicle-close">&times;</p>
-        <img src="./images/oxima.jpg" alt="photo from id app" />
+        <button class="closeModal" id="vehicle-close" aria-label="Κλείσιμο">&times;</button>
+        <h2>Όχημα</h2>
+        <img src="./images/oxima.jpg" alt="Η καρτέλα οχήματος στην εφαρμογή Οχήματα, με επιλεγμένο το κείμενο" />
         <ol>
           <li>
-            Ανιγράψτε από την εφαρμογή Οχήματα το κείμενο, όπως δείχει η φωτό
+            Αντιγράψτε από την εφαρμογή Οχήματα το κείμενο, όπως δείχνει η
+            φωτογραφία
           </li>
-          <li>Κάντε "Επικόληση"(ctrl + v) στο αριστερά πεδίο</li>
+          <li>Επικολλήστε το (Ctrl+V) στην κάρτα «Όχημα»</li>
           <li>
-            Πατήστε το κουμπί "Αντιγραφή" για αντιγραφή στο πρόχειρο του
-            υπολογιστή
+            Τα στοιχεία περνάνε στα τροχονομικά έγγραφα. Με «Αντιγραφή» παίρνετε
+            το κείμενο στο πρόχειρο, για όποιο άλλο έγγραφο θέλετε
           </li>
         </ol>
       </div>
     </dialog>
     <dialog id="genikes-dialog">
       <div class="container">
-        <p class="closeModal" id="genikes-close">&times;</p>
+        <button class="closeModal" id="genikes-close" aria-label="Κλείσιμο">&times;</button>
         <h2>Συχνές ερωτήσεις</h2>
         <ul>
           <strong>Είναι τα στοιχεία μου ασφαλή;</strong>
           <li>
             Απόλυτα! Τίποτα δεν στέλνεται online αλλού, ότι αποθηκεύεται,
             αποθηκεύεται <strong>μόνο</strong> τοπικά, στη μνήμη του browser και στο backup αρχείο που δημιουργεί η "Αποθήκευση".
+          </li>
+          <li>
+            Τα πρόσωπα και το όχημα της υπόθεσης κρατιούνται μόνο όσο είναι
+            ανοιχτή η καρτέλα, και σβήνονται με τη «Νέα υπόθεση».
           </li>
         </ul>
         <ul>
@@ -1270,7 +580,7 @@
     </dialog>
     <dialog id="patch-dialog">
       <div class="container">
-        <p class="closeModal" id="patch-close">&times;</p>
+        <button class="closeModal" id="patch-close" aria-label="Κλείσιμο">&times;</button>
         <ul data-date="2026-12-09">
           <u>Αλλαγές 09-12-2026</u>
           <li>Νέα, πιο καθαρή γραμμή πλοήγησης, ίδια σε όλες τις σελίδες: δείχνει σε ποια ενότητα βρίσκεστε, οι Ρυθμίσεις είναι πλέον στο μενού και η Βοήθεια πάνω δεξιά</li>
@@ -1688,7 +998,7 @@
     </dialog>
     <dialog id="docx-dialog">
       <div class="container">
-        <p class="closeModal" id="docx-close">&times;</p>
+        <button class="closeModal" id="docx-close" aria-label="Κλείσιμο">&times;</button>
         <ol>
           <li>
             Ονομάστε τα αρχεία σας με αριθμούς για σωστή σειρά επεξεργασίας
@@ -1736,7 +1046,7 @@
     </dialog>
     <dialog id="keywords-dialog">
       <div class="container">
-        <p class="closeModal" id="keywords-close">&times;</p>
+        <button class="closeModal" id="keywords-close" aria-label="Κλείσιμο">&times;</button>
         <h2>Διαθέσιμες Λέξεις Κλειδιά</h2>
 
         <h3>Βασικές Λέξεις Κλειδιά</h3>
@@ -1748,8 +1058,8 @@
           <tr><td>{timeStart}</td><td>Ώρα έναρξης (π.χ. 22:15)</td></tr>
           <tr><td>{timeEnd}</td><td>Ώρα λήξης (π.χ. 22:25)</td></tr>
           <tr><td>{arrestTime}</td><td>Ώρα σύλληψης, 5 λεπτά πριν την ώρα έναρξης· υπολογίζεται μόνο όταν ανεβάσετε αρχείο με "Σύλληψη" στο όνομά του</td></tr>
-          <tr><td>{suspectsList}</td><td>Όλοι οι αποθηκευμένοι δράστες (καρτέλα "Ύποπτος"), αριθμημένοι 1. 2. 3. ...</td></tr>
-          <tr><td>{suspectsCount}</td><td>Πλήθος αποθηκευμένων δραστών</td></tr>
+          <tr><td>{suspectsList}</td><td>Όλοι οι δράστες του φακέλου, αριθμημένοι 1. 2. 3. ...</td></tr>
+          <tr><td>{suspectsCount}</td><td>Πλήθος δραστών στον φάκελο</td></tr>
         </table>
 
         <h3>Στοιχεία Παθόντα/Δράστη</h3>

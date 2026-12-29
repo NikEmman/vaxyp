@@ -1,5 +1,5 @@
 import ektheseis from "./ektheseis.js";
-import { dikografies, defaultAstynomikos, defaultData } from "./defaultData.js";
+import { defaultAstynomikos } from "./defaultData.js";
 import { applyAllGrammar, toGenitiveMale } from "./grammar.js";
 import {
   generateWord,
@@ -16,15 +16,11 @@ import {
   formatVehicleInfo,
   parseVehicleInfo,
   ownerGenitive,
-  formatIdInfo,
-  formatFormData,
-  extractPersonInfo,
   cleanSpaces,
   joinRankName,
   joinOfficerText,
   splitOfficerText,
   getAstynomikosParts,
-  getSuspectSurname,
   calculateAge,
   formatSuspectsForKatagrafi,
   PERSON_FIELDS,
@@ -36,6 +32,8 @@ import {
   saveData,
 } from "./stateManager.js";
 import { initTourGuide } from "./tourGuide.js";
+import { setupPeople } from "./people.js";
+import { setupDocuments } from "./documents.js";
 
 let today = new Date();
 
@@ -212,10 +210,12 @@ function applySelectedOfficer() {
 
 const initialText = document.getElementById("initial");
 const timeOffset = document.getElementById("time-offset");
+const clock = document.getElementById("clock");
 
 // The text is cut to one line to save space; clicking shows all of it
 initialText.addEventListener("click", () => {
-  initialText.classList.toggle("expanded");
+  const expanded = initialText.classList.toggle("expanded");
+  initialText.setAttribute("aria-expanded", String(expanded));
 });
 
 // The top text shows the time of the latest report, so it has to follow every
@@ -223,6 +223,7 @@ initialText.addEventListener("click", () => {
 function refreshInitialText() {
   initialText.textContent = constructInitialText();
   timeOffset.textContent = state.timePassed > 0 ? `+${state.timePassed}′` : "";
+  clock.textContent = formatTime(today, state.timePassed);
 }
 
 function constructInitialText() {
@@ -247,84 +248,10 @@ function constructInitialText() {
   }, ${paristameniB} και ${arthroAnakrB} ${bAnakritikosSelect.value} `;
 }
 
-// tabs and content
-const tabContainer = document.querySelector(".tabs");
-const tabs = Array.from(tabContainer.children);
-const tabContents = Array.from(document.querySelector(".tabContent").children);
-
-tabs.forEach((tab, index) => {
-  tab.addEventListener("click", (event) => {
-    event.preventDefault();
-    // Remove 'clicked' class and add 'tab' class to all tabs
-    tabs.forEach((t) => {
-      t.classList.remove("clicked");
-      if (!t.classList.contains("tab")) t.classList.add("tab");
-    });
-
-    // Add 'clicked' to the current tab and remove 'tab'
-    tab.classList.add("clicked");
-    tab.classList.remove("tab");
-
-    // Hide all tab content sections
-    tabContents.forEach((content) => content.classList.add("hidden"));
-
-    // Show the corresponding content section
-    tabContents[index].classList.remove("hidden");
-    renderStatus();
-  });
-});
-
-// victim / suspect entry mode: paste from POL, or type into the form
-function setupEntryMode(name, textareaId, formId) {
-  const radios = document.querySelectorAll(`input[name="${name}"]`);
-  const apply = () => {
-    const manual =
-      document.querySelector(`input[name="${name}"]:checked`).value === "no";
-    document.getElementById(textareaId).classList.toggle("hidden", manual);
-    document.getElementById(formId).classList.toggle("hidden", !manual);
-  };
-  radios.forEach((radio) => radio.addEventListener("change", apply));
-  apply();
-}
-setupEntryMode("polVictim", "taytotita", "dataForm");
-setupEntryMode("polSuspect", "taytotita-ypoptos", "dataForm-ypoptos");
-
-// Διαγραφή only applies to an entry picked from its list
+// Διαγραφή only applies to an officer picked from the list
 function syncDeleteButtons() {
-  [
-    ["victims", "remove-victim"],
-    ["suspects", "remove-suspect"],
-    ["astynomikoi", "astynomikos-delete"],
-  ].forEach(([selectId, buttonId]) => {
-    document.getElementById(buttonId).disabled =
-      document.getElementById(selectId).value === "placeholder";
-  });
+  deleteBtn.disabled = astynomikosSelect.value === "placeholder";
 }
-
-// submit button event
-document.getElementById("submitForm").addEventListener("click", (event) => {
-  event.preventDefault();
-  const person = extractPersonInfo("dataForm");
-  state.victimData = person;
-  const text = formatFormData(person, data);
-  state.victim = text;
-  document.querySelector(".clipboard-id").value = text;
-  document.getElementById("victims").value = "placeholder";
-  syncDeleteButtons();
-});
-// submit-ypoptos button event
-document
-  .getElementById("submitForm-ypoptos")
-  .addEventListener("click", (event) => {
-    event.preventDefault();
-    const person = extractPersonInfo("dataForm-ypoptos");
-    state.ypoptosData = person;
-    const text = formatFormData(person, data);
-    state.suspect = text;
-    document.querySelector(".clipboard-id-ypoptos").value = text;
-    document.getElementById("suspects").value = "placeholder";
-    syncDeleteButtons();
-  });
 
 //dilosi apoleias
 
@@ -399,9 +326,8 @@ bAnakritikosSelect.addEventListener("change", (e) => {
   localStorage.setItem("anakr", JSON.stringify(anakritikoiSelections));
 });
 
-// initial refresh copy buttons
-const refreshInitialBtn = document.getElementById("refresh-initial");
-refreshInitialBtn.addEventListener("click", () => {
+// Takes the current time and starts the reports' clock over
+function resetClock() {
   //get a new timestamp
   today = new Date();
   //reset time passed
@@ -413,37 +339,15 @@ refreshInitialBtn.addEventListener("click", () => {
     .querySelectorAll("[data-done]")
     .forEach((button) => delete button.dataset.done);
   renderStatus();
-});
+}
+document
+  .getElementById("refresh-initial")
+  .addEventListener("click", resetClock);
 
 const copyInitialBtn = document.getElementById("copy-initial");
 copyInitialBtn.addEventListener("click", () => {
   const text = constructInitialText().replace(/(\r\n|\n|\r|\s{2,})/gm, " ");
-  copyToClipboard(text);
-});
-
-// person parser fields
-const taytotita = document.getElementById("taytotita");
-const clipboardId = document.querySelector(".clipboard-id");
-const copyIdBtn = document.querySelector(".copy-id");
-if (taytotita.value) {
-  clipboardId.value = formatIdInfo(taytotita.value, data, state);
-  state.victim = clipboardId.value;
-} else {
-  state.victim = "";
-}
-
-taytotita.addEventListener("input", () => {
-  clipboardId.value = formatIdInfo(taytotita.value, data, state);
-  state.victim = clipboardId.value;
-  // a new paste is a new person, not the one picked from the list
-  document.getElementById("victims").value = "placeholder";
-  syncDeleteButtons();
-});
-clipboardId.addEventListener("input", () => {
-  state.victim = clipboardId.value;
-});
-copyIdBtn.addEventListener("click", () => {
-  copyToClipboard(state.victim);
+  copyToClipboard(text, copyInitialBtn);
 });
 
 // officer fields: rank + name inputs and a details textarea, joined into the
@@ -513,6 +417,9 @@ function reportAstynomikosPlaceholders(notify = true) {
 function syncAstynomikosState() {
   state.astynomikos = joinOfficerText(astynomikosForDocs());
   state.astynomikosSex = astynomikosSex.value;
+  document
+    .getElementById("officer-card")
+    .classList.toggle("isFilled", !astynomikosMissing());
 }
 
 // sex defaults to male for officers saved before it existed
@@ -700,147 +607,51 @@ deleteBtn.addEventListener("click", () => {
   }
 });
 
-// Suspect parser fields
-const taytotitaYpoptos = document.getElementById("taytotita-ypoptos");
-const clipboardIdYpoptos = document.querySelector(".clipboard-id-ypoptos");
-const copyIdYpoptosBtn = document.querySelector(".copy-id-ypoptos");
-
-if (taytotitaYpoptos.value) {
-  // the browser restores the textarea across reloads, so this parses the
-  // suspect back into ypoptosData; without the flag it lands in victimData
-  clipboardIdYpoptos.value = formatIdInfo(
-    taytotitaYpoptos.value,
-    data,
-    state,
-    true,
-  );
-  state.suspect = clipboardIdYpoptos.value;
-} else {
-  state.suspect = "";
-}
-
-taytotitaYpoptos.addEventListener("input", () => {
-  clipboardIdYpoptos.value = formatIdInfo(
-    taytotitaYpoptos.value,
-    data,
-    state,
-    true,
-  );
-  state.suspect = clipboardIdYpoptos.value;
-  document.getElementById("suspects").value = "placeholder";
-  syncDeleteButtons();
-});
-
-clipboardIdYpoptos.addEventListener("input", () => {
-  state.suspect = clipboardIdYpoptos.value;
-});
-
-copyIdYpoptosBtn.addEventListener("click", () => {
-  copyToClipboard(state.suspect);
-});
-
-const clearYpoptosBtn = document.getElementById("person-ypoptos-clear");
-clearYpoptosBtn.addEventListener("click", () => {
-  taytotitaYpoptos.value = "";
-  clipboardIdYpoptos.value = "";
-  state.suspect = "";
-  state.ypoptosData = {};
-  document.getElementById("dataForm-ypoptos").reset();
-});
-
-function paintSuspectSelect() {
-  const suspectSelect = document.getElementById("suspects");
-  // Clear all options but the first:
-  const firstOption = suspectSelect.firstElementChild;
-  suspectSelect.innerHTML = "";
-  suspectSelect.appendChild(firstOption);
-  if (state.suspects) {
-    state.suspects.forEach((value, index) => {
-      const suspectOption = document.createElement("option");
-      suspectOption.value = index;
-      suspectOption.innerText = getSuspectSurname(value.string);
-      suspectSelect.appendChild(suspectOption);
-    });
-  }
-}
-const addSuspect = document.getElementById("add-suspect");
-addSuspect.addEventListener("click", () => {
-  if (!state.suspect) {
-    displayNotification("Δεν υπάρχει δράστης για προσθήκη.", "error");
-    return;
-  }
-  const suspect = { string: state.suspect, data: state.ypoptosData };
-  state.suspects.push(suspect);
-  paintSuspectSelect();
-  // the added suspect stays active, selected in the menu
-  document.getElementById("suspects").value = String(state.suspects.length - 1);
-  syncDeleteButtons();
-});
-
-// suspect select menu functionality
-const suspectSelectMenu = document.getElementById("suspects");
-suspectSelectMenu.addEventListener("change", (e) => {
-  syncDeleteButtons();
-  const clipboardSuspect = document.querySelector(".clipboard-id-ypoptos");
-
-  if (e.target.value === "placeholder") {
-    // clear values
-
-    document.getElementById("person-ypoptos-clear").click();
-    return;
-  }
-  const index = parseInt(e.target.value);
-  clipboardSuspect.value = state.suspects[index].string;
-  state.suspect = state.suspects[index].string;
-  state.ypoptosData = state.suspects[index].data;
-});
-
-// delete suspect btn
-const suspectDelBtn = document.querySelector("#remove-suspect");
-
-suspectDelBtn.addEventListener("click", () => {
-  const select = document.getElementById("suspects");
-  const index = select.value;
-
-  if (index !== "placeholder") {
-    // Remove from the local array
-    state.suspects.splice(parseInt(index), 1);
-
-    // Re-draw the select menu so the name disappears
-    paintSuspectSelect();
-    syncDeleteButtons();
-    //clear values
-    document.getElementById("person-ypoptos-clear").click();
-
-    displayNotification("Ο δράστης διαγράφηκε.");
-  } else {
-    displayNotification("Παρακαλώ επιλέξτε έναν δράστη πρώτα.", "error");
-  }
-});
-
 //vehicle parser fields
 
 const oxima = document.getElementById("oxima");
 const clipboardOxima = document.querySelector(".clipboard-oxima");
 const copyOximaBtn = document.querySelector(".copy-oxima");
+const vehicleCard = document.getElementById("vehicle-card");
 
-oxima.addEventListener("input", () => {
-  state.vehicle = oxima.value;
-  clipboardOxima.value = formatVehicleInfo(state.vehicle);
+// Once a vehicle is read, the card shows its text instead of the paste field
+function setVehicle(text) {
+  state.vehicle = text;
+  const { licensePlate, make, model } = parseVehicleInfo(text);
+  const found = Boolean(licensePlate);
+  oxima.value = found ? "" : text;
+  oxima.classList.toggle("hidden", found);
+  vehicleCard.classList.toggle("isFilled", found);
+  document.getElementById("vehicle-filled").classList.toggle("hidden", !found);
+  document.getElementById("vehicle-name").textContent = found
+    ? cleanSpaces(`${licensePlate} ${make} ${model}`)
+    : "";
+  clipboardOxima.value = found ? formatVehicleInfo(text) : "";
+  caseChanged();
+  return found;
+}
+oxima.addEventListener("input", (e) => {
+  const found = setVehicle(oxima.value);
+  if (!found && /^insertFrom(Paste|Drop)/.test(e.inputType || "")) {
+    displayNotification(
+      "Δεν αναγνωρίστηκε όχημα. Αντιγράψτε ολόκληρη την καρτέλα από το POL.",
+      "error",
+    );
+  }
 });
 
 copyOximaBtn.addEventListener("click", () => {
-  copyToClipboard(clipboardOxima.value);
+  copyToClipboard(clipboardOxima.value, copyOximaBtn);
 });
+
+document
+  .getElementById("vehicle-clear")
+  .addEventListener("click", () => setVehicle(""));
 
 // dialog help functionality
 const personDialog = document.getElementById("person-dialog");
-const personHelp = document.getElementById("person-help");
 const personClose = document.getElementById("person-close");
 
-personHelp.addEventListener("click", () => {
-  personDialog.showModal();
-});
 personClose.addEventListener("click", () => {
   personDialog.close();
 });
@@ -931,89 +742,6 @@ patchClose.addEventListener("click", () => {
   patchDialog.close();
 });
 
-// field clear buttons
-const personClear = document.getElementById("person-clear");
-personClear.addEventListener("click", () => {
-  taytotita.value = "";
-  clipboardId.value = "";
-  state.victim = "";
-  state.victimData = {};
-  document.getElementById("dataForm").reset();
-});
-
-function paintVictimSelect() {
-  const victimsSelectEl = document.getElementById("victims");
-  // Clear all options but the first:
-  const firstOption = victimsSelectEl.firstElementChild;
-  victimsSelectEl.innerHTML = "";
-  victimsSelectEl.appendChild(firstOption);
-  if (state.victims) {
-    state.victims.forEach((value, index) => {
-      const victimOption = document.createElement("option");
-      victimOption.value = index;
-      victimOption.innerText = getSuspectSurname(value.string);
-      victimsSelectEl.appendChild(victimOption);
-    });
-  }
-}
-const addVictim = document.getElementById("add-victim");
-addVictim.addEventListener("click", () => {
-  if (!state.victim) {
-    displayNotification("Δεν υπάρχει παθών για προσθήκη.", "error");
-    return;
-  }
-  const victim = { string: state.victim, data: state.victimData };
-  state.victims.push(victim);
-  paintVictimSelect();
-  // the added victim stays active, selected in the menu
-  document.getElementById("victims").value = String(state.victims.length - 1);
-  syncDeleteButtons();
-});
-
-// victim select menu functionality
-const victimSelectMenu = document.getElementById("victims");
-victimSelectMenu.addEventListener("change", (e) => {
-  syncDeleteButtons();
-  if (e.target.value === "placeholder") {
-    // clear values
-    document.getElementById("person-clear").click();
-    return;
-  }
-  const index = parseInt(e.target.value);
-  clipboardId.value = state.victims[index].string;
-  state.victim = state.victims[index].string;
-  state.victimData = state.victims[index].data;
-});
-
-// delete victim btn
-const victimDelBtn = document.querySelector("#remove-victim");
-
-victimDelBtn.addEventListener("click", () => {
-  const select = document.getElementById("victims");
-  const index = select.value;
-
-  if (index !== "placeholder") {
-    // Remove from the local array
-    state.victims.splice(parseInt(index), 1);
-
-    // Re-draw the select menu so the name disappears
-    paintVictimSelect();
-    syncDeleteButtons();
-    //clear values
-    document.getElementById("person-clear").click();
-
-    displayNotification("Ο παθών διαγράφηκε.");
-  } else {
-    displayNotification("Παρακαλώ επιλέξτε έναν παθόντα πρώτα.", "error");
-  }
-});
-
-const vehicleClear = document.getElementById("vehicle-clear");
-vehicleClear.addEventListener("click", () => {
-  oxima.value = "";
-  clipboardOxima.value = "";
-  state.vehicle = "";
-});
 // a130 select menu
 const a130SelectMenu = document.getElementById("n");
 a130SelectMenu.addEventListener("change", () => {
@@ -1027,33 +755,94 @@ a130SelectMenu.addEventListener("change", () => {
 
 // ektheseis
 
-const personLabel = (person) =>
-  person?.surname ? `${person.surname} ${person.firstName || ""}`.trim() : "";
-
-// Status line on the reports and ID tabs: who the documents will be filled
-// with, and the time the next ones continue from. Buttons whose required
-// person is missing are muted, but still clickable to show the error. The
-// officer is only reported here, never muted: those reports download with
-// placeholders instead of failing.
+// What the reports still miss. Buttons whose required person is missing are
+// marked, but still clickable to show the error. The officer is never marked:
+// those reports download with placeholders instead of failing.
 function renderStatus() {
-  const { rank, name } = readAstynomikosFields();
-  const values = {
-    victim: personLabel(state.victimData),
-    suspect: personLabel(state.ypoptosData),
-    suspects: katagrafiSuspects().length ? "ok" : "",
-    officer: name ? joinRankName(rank, name) : "",
-    time: formatTime(today, state.timePassed),
+  const ready = {
+    victim: Boolean(state.victimData?.surname),
+    suspect: Boolean(state.ypoptosData?.surname),
+    suspects: katagrafiSuspects().length > 0,
   };
-  document.querySelectorAll("[data-status]").forEach((el) => {
-    const value = values[el.dataset.status];
-    el.textContent = value || "—";
-    el.classList.toggle("missing", !value);
-  });
   document.querySelectorAll("[data-person]").forEach((button) => {
-    button.classList.toggle("needs-person", !values[button.dataset.person]);
+    button.classList.toggle("needs-person", !ready[button.dataset.person]);
   });
+  const { licensePlate } = parseVehicleInfo(state.vehicle || "");
+  document.getElementById("traffic-vehicle").textContent = licensePlate
+    ? `Με όχημα ${licensePlate}.`
+    : "Χωρίς όχημα στον φάκελο, τα πεδία του βγαίνουν ως ***.";
 }
-renderStatus();
+
+// The people and the vehicle outlive a visit to another page or a reload, in
+// sessionStorage: gone with the browser tab, never written to disk by the app.
+// The clock is left out on purpose, so a reload still takes the current time.
+const CASE_KEY = "vaxyp-case";
+
+function readCase() {
+  return {
+    victims: state.victims,
+    victim: people.victim.selected(),
+    suspects: state.suspects,
+    suspect: people.suspect.selected(),
+    vehicle: state.vehicle,
+  };
+}
+
+function loadCase({ victims, victim, suspects, suspect, vehicle }) {
+  people.victim.load(victims, victim);
+  people.suspect.load(suspects, suspect);
+  setVehicle(vehicle || "");
+}
+
+// Every edit of the case file ends here
+let people;
+function caseChanged() {
+  renderStatus();
+  // the cards report their first, empty state while they are being built
+  if (people) sessionStorage.setItem(CASE_KEY, JSON.stringify(readCase()));
+}
+
+people = setupPeople({
+  state,
+  data,
+  onChange: caseChanged,
+  openHelp: () => personDialog.showModal(),
+});
+{
+  let saved = {};
+  try {
+    saved = JSON.parse(sessionStorage.getItem(CASE_KEY)) || {};
+  } catch (error) {
+    console.error("Could not read the saved case:", error);
+  }
+  loadCase(saved);
+}
+
+document.getElementById("new-case").addEventListener("click", () => {
+  const previous = readCase();
+  const { timePassed } = state;
+  const previousToday = today;
+  const done = [...document.querySelectorAll("[data-done]")].map((button) => [
+    button,
+    button.dataset.done,
+  ]);
+  loadCase({});
+  resetClock();
+  displayNotification("Ο φάκελος άδειασε για νέα υπόθεση.", "success", {
+    label: "Αναίρεση",
+    run: () => {
+      loadCase(previous);
+      today = previousToday;
+      state.timePassed = timePassed;
+      state.timeStart = formatTime(today, timePassed);
+      done.forEach(([button, mark]) => (button.dataset.done = mark));
+      refreshInitialText();
+      renderStatus();
+    },
+  });
+});
+
+setupDocuments();
 
 // One report at a time. The button handlers write the timestamps, the initial
 // text and the grammar into the shared `state` before download() is ever
@@ -1068,10 +857,10 @@ document.addEventListener(
   "click",
   (e) => {
     if (!downloadInFlight) return;
-    // every report button is .helpBtn.large, as are the two submit buttons
-    // that replace the person a running report is being filled with; header
-    // links would leave the page and cut the download short
-    if (!e.target.closest(".helpBtn.large, header a")) return;
+    // the case file would replace the person a running report is being filled
+    // with; header links would leave the page and cut the download short
+    if (!e.target.closest(".doc, .caseFile button, .top button, header a"))
+      return;
     e.stopPropagation();
     e.preventDefault();
   },
@@ -1104,6 +893,19 @@ async function download(
   refreshInitialText();
   renderStatus();
   if (ok) button.dataset.done = timed ? `✓ ${time}` : "✓";
+  else if (!person?.surname) pointToCard(button.dataset.person);
+}
+
+// A report that failed for want of a person leads to the card that needs them
+function pointToCard(role) {
+  const card = document.getElementById(
+    role === "victim" ? "victim-card" : "suspect-card",
+  );
+  card.scrollIntoView({ block: "nearest" });
+  card.classList.remove("pointed");
+  void card.offsetWidth; // restarts the highlight on a repeated click
+  card.classList.add("pointed");
+  card.querySelector(".paste:not(.hidden)")?.focus({ preventScroll: true });
 }
 // martyras button
 const martyra = document.getElementById("martyra");
@@ -1370,9 +1172,10 @@ deltioKatagrafisMethis.addEventListener("click", (e) => {
   const suspects = katagrafiSuspects();
   if (!suspects.length) {
     displayNotification(
-      "Δεν υπάρχει δράστης. Συμπλήρωσε δράστη ή πρόσθεσε με «Κράτα στη λίστα».",
+      "Δεν υπάρχει δράστης στον φάκελο.",
       "error",
     );
+    pointToCard("suspect");
     return;
   }
   applySelectedOfficer();
@@ -1726,30 +1529,6 @@ newidData.addEventListener("input", () => {
   if (newidData.value === "") {
     newidData.classList.add("error");
   }
-});
-
-const dikografiesSelect = document.getElementById("dikografies");
-
-dikografiesSelect.addEventListener("change", () => {
-  const value = dikografiesSelect.value;
-  const allButtons = document.querySelectorAll(".dikografiesHiddable");
-
-  // If nothing is selected, show everything and exit
-  if (!value) {
-    allButtons.forEach((btn) => btn.classList.remove("hidden"));
-    return;
-  }
-
-  const allowed = dikografies[value] || [];
-
-  allButtons.forEach((btn) => {
-    // Check if the current button's ID is in the "allowed" array
-    if (allowed.includes(btn.id)) {
-      btn.classList.remove("hidden");
-    } else {
-      btn.classList.add("hidden");
-    }
-  });
 });
 
 document

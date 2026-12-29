@@ -1,190 +1,151 @@
 <!doctype html>
-<html lang="en">
+<html lang="el">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="shortcut icon" href="../images/logo.png" type="image/x-icon" />
     <link rel="stylesheet" href="../style.css" />
     <link rel="stylesheet" href="../libs/driver/driver.css" />
+    <link rel="stylesheet" href="settings.css" />
     <script src="../libs/driver/driver.js.iife.js"></script>
     <script defer type="module" src="../src/userDataScript.js"></script>
-    <title>Στοιχεία χρήστη</title>
+    <title>Ρυθμίσεις</title>
   </head>
   <body>
     <script src="../src/themeInit.js"></script>
     <script src="../src/navbar.js" data-page="settings"></script>
-    <div class="fileUploader">
-      <label for="localData">
-        Ανεβάστε το αρχείο data.json που δημιουργήσατε παλαιότερα για να
-        φορτωθούν αυτόματα τα στοιχεία σας
-      </label>
-      <input id="localData" type="file" accept=".json" />
-    </div>
-    <h2>Συμπληρώστε τη φόρμα με τα τοπικά σας δεδομένα</h2>
-    <form id="dataForm" class="dataForm">
-      <div id="anakritikoiSection">
-        <p class="anakritikoi-hint">
-          Συμπληρώστε τους Ανακριτικούς υπαλλήλους: τον
-          <strong>βαθμό</strong> (π.χ. Υ/Α') και το
-          <strong>ΕΠΩΝΥΜΟ και Όνομα</strong>, σε γενική και σε ονομαστική πτώση.
+    <div id="notifications"></div>
+
+    <main class="settings">
+      <div class="tool-head">
+        <h1>Ρυθμίσεις</h1>
+        <p>
+          Τα στοιχεία της υπηρεσίας σας, όπως μπαίνουν σε όλα τα έγγραφα. Μένουν
+          μόνο σε αυτόν τον υπολογιστή.
         </p>
-        <div class="anakritikoi-header" aria-hidden="true">
-          <span class="header-spacer"></span>
-          <span>Γενική</span>
-          <span>Ονομαστική</span>
-        </div>
-        <!-- rows are built by userDataScript.js -->
-        <div id="anakritikoiList"></div>
-        <div class="anakritikoiBtns">
-          <button type="button" id="addAnakritikoi">
-            Προσθήκη Ανακριτικού
-          </button>
-          <button type="button" id="removeAnakritikoi">
-            Αφαίρεση Ανακριτικού
-          </button>
-        </div>
       </div>
 
-      <div class="fields">
+      <div class="fileUploader panel">
         <div>
-          <label for="ypiresia">Υπηρεσία:</label>
-          <input
-            type="text"
-            id="ypiresia"
-            name="ypiresia"
-            placeholder="π.χ. Τ.Δ.Ε.Ε. Κομοτηνής"
-          />
+          <h2>Έχετε ήδη αρχείο data.json;</h2>
+          <p>Ανεβάστε το και η φόρμα συμπληρώνεται μόνη της.</p>
         </div>
-        <div>
-          <label for="dAstynomias">Διευθ. Αστυνομίας:</label>
-          <input
-            type="text"
-            id="dAstynomias"
-            name="dAstynomias"
-            placeholder="π.χ. ΡΟΔΟΠΗΣ"
-          />
-        </div>
-        <div>
-          <label for="geniki">Γ.Α.Δ./ΓΕ.Π.Α.Δ.</label>
-          <input
-            type="text"
-            id="geniki"
-            name="geniki"
-            placeholder="π.χ. Α.Μ.Θ."
-          />
-        </div>
-        <div>
-          <label for="doy">ΔΟΥ:</label>
-          <input type="text" id="doy" name="doy" placeholder="π.χ. Κομοτηνής" />
-        </div>
-        <div>
-          <label for="arthro">Άρθρο Τόπου Σύνταξης Έκθεσης:</label>
-          <input
-            type="text"
-            id="arthro"
-            name="arthro"
-            placeholder="π.χ. στη / στην / στο / στον"
-          />
-        </div>
-        <div>
-          <label for="merosSyntaksisEkthesis">Τόπος Σύνταξης Έκθεσης:</label>
-          <input
-            type="text"
-            id="merosSyntaksisEkthesis"
-            name="merosSyntaksisEkthesis"
-            placeholder="π.χ. Κομοτηνή"
-          />
-        </div>
-        <div>
-          <label for="xronosPeratosis">Χρόνος Περάτωσης:</label>
-          <input
-            type="number"
-            id="xronosPeratosis"
-            name="xronosPeratosis"
-            min="1"
-            value="10"
-          />
-        </div>
-        <div>
-          <label for="eisaggeleiaProtodikon">Εισαγγελία Πρωτοδικών:</label>
-          <input
-            type="text"
-            id="eisaggeleiaProtodikon"
-            name="eisaggeleiaProtodikon"
-            placeholder="π.χ. Ροδόπης"
-          />
-        </div>
-        <div>
-          <label for="iatro">Ιατροδικαστική Υπηρεσία:</label>
-          <input
-            type="text"
-            id="iatro"
-            name="iatro"
-            placeholder="π.χ. ΡΟΔΟΠΗΣ"
-          />
-        </div>
-        <div>
-          <label for="dieuthynsiYpiresias">Διεύθυνση Υπηρεσίας:</label>
-          <input
-            type="text"
-            id="dieuthynsiYpiresias"
-            name="dieuthynsiYpiresias"
-            placeholder="π.χ. Λ Δημοκρατίας αρ. 3"
-          />
-        </div>
-        <div>
-          <label for="tilefono">Τηλέφωνο:</label>
-          <input
-            type="text"
-            id="tilefono"
-            name="tilefono"
-            placeholder="π.χ. 2531440177"
-            minlength="10"
-            maxlength="10"
-          />
-        </div>
-        <div>
-          <label for="email">Email:</label>
-          <input
-            type="email"
-            id="email"
-            name="email"
-            placeholder="π.χ. tdee.komotinis@astynomia.gr"
-          />
-        </div>
-        <div>
-          <label for="amy">Αρ.Μητρώου.Υπηρ.:</label>
-          <input type="text" id="amy" name="amy" placeholder="π.χ. 4587" />
-        </div>
-        <div>
-          <label for="dioikitisName">Διοικητής, Ονοματεπώνυμο:</label>
-          <input
-            type="text"
-            id="dioikitisName"
-            name="dioikitisName"
-            placeholder="π.χ. ΠΑΠΑΔΟΠΟΥΛΟΣ Ιωάννης"
-          />
-        </div>
-        <div>
-          <label for="dioikitisRank">Διοικητής, Βαθμός:</label>
-          <input
-            type="text"
-            id="dioikitisRank"
-            name="dioikitisRank"
-            placeholder="π.χ. Αστυνομικός Υποδιευθυντής"
-          />
-        </div>
-        <div>
-          <label for="dioikitisSex">Διοικητής, Φύλο:</label>
-          <select id="dioikitisSex" name="dioikitisSex">
-            <option value="Άντρας">Άντρας</option>
-            <option value="Γυναίκα">Γυναίκα</option>
-          </select>
-        </div>
-        <button class="helpBtn large" type="button" id="submitForm">
-          &#128190; Αποθήκευση
-        </button>
+        <input id="localData" type="file" accept=".json" aria-label="Αρχείο data.json" />
       </div>
-    </form>
+
+      <form id="dataForm">
+        <section class="panel" id="anakritikoiSection">
+          <h2>Ανακριτικοί υπάλληλοι</h2>
+          <p>
+            Βαθμός (π.χ. Υ/Α') και ΕΠΩΝΥΜΟ Όνομα, σε γενική και σε ονομαστική
+            πτώση.
+          </p>
+          <!-- rows are built by userDataScript.js -->
+          <div id="anakritikoiList"></div>
+          <button type="button" class="btn-secondary" id="addAnakritikoi">
+            Προσθήκη ανακριτικού
+          </button>
+        </section>
+
+        <div id="serviceFields">
+          <section class="panel">
+            <h2>Υπηρεσία</h2>
+            <div class="grid">
+              <div class="field">
+                <label for="ypiresia">Υπηρεσία</label>
+                <input type="text" id="ypiresia" name="ypiresia" placeholder="π.χ. Τ.Δ.Ε.Ε. Κομοτηνής" />
+              </div>
+              <div class="field">
+                <label for="dAstynomias">Διεύθυνση Αστυνομίας</label>
+                <input type="text" id="dAstynomias" name="dAstynomias" placeholder="π.χ. ΡΟΔΟΠΗΣ" />
+              </div>
+              <div class="field">
+                <label for="geniki">Γ.Α.Δ. / ΓΕ.Π.Α.Δ.</label>
+                <input type="text" id="geniki" name="geniki" placeholder="π.χ. Α.Μ.Θ." />
+              </div>
+              <div class="field">
+                <label for="amy">Αρ. Μητρώου Υπηρεσίας (Α.Μ.Υ.)</label>
+                <input type="text" id="amy" name="amy" placeholder="π.χ. 4587" />
+              </div>
+              <div class="field">
+                <label for="dieuthynsiYpiresias">Διεύθυνση (οδός, αριθμός)</label>
+                <input type="text" id="dieuthynsiYpiresias" name="dieuthynsiYpiresias" placeholder="π.χ. Λ Δημοκρατίας αρ. 3" />
+              </div>
+              <div class="field">
+                <label for="tilefono">Τηλέφωνο</label>
+                <input type="text" id="tilefono" name="tilefono" placeholder="π.χ. 2531440177" minlength="10" maxlength="10" />
+              </div>
+              <div class="field">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" placeholder="π.χ. tdee.komotinis@astynomia.gr" />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Σύνταξη εκθέσεων</h2>
+            <div class="grid">
+              <div class="field">
+                <label for="arthro">Άρθρο τόπου σύνταξης</label>
+                <input type="text" id="arthro" name="arthro" placeholder="στη / στην / στο / στον" />
+              </div>
+              <div class="field">
+                <label for="merosSyntaksisEkthesis">Τόπος σύνταξης</label>
+                <input type="text" id="merosSyntaksisEkthesis" name="merosSyntaksisEkthesis" placeholder="π.χ. Κομοτηνή" />
+              </div>
+              <div class="field">
+                <label for="xronosPeratosis">Χρόνος περάτωσης (λεπτά)</label>
+                <input type="number" id="xronosPeratosis" name="xronosPeratosis" min="1" value="10" aria-describedby="xronos-hint" />
+                <small id="xronos-hint">Διάρκεια κάθε έκθεσης. Η επόμενη ξεκινά μετά από άλλο τόσο.</small>
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Συνεργαζόμενες υπηρεσίες</h2>
+            <div class="grid">
+              <div class="field">
+                <label for="eisaggeleiaProtodikon">Εισαγγελία Πρωτοδικών</label>
+                <input type="text" id="eisaggeleiaProtodikon" name="eisaggeleiaProtodikon" placeholder="π.χ. Ροδόπης" />
+              </div>
+              <div class="field">
+                <label for="iatro">Ιατροδικαστική Υπηρεσία</label>
+                <input type="text" id="iatro" name="iatro" placeholder="π.χ. ΡΟΔΟΠΗΣ" />
+              </div>
+              <div class="field">
+                <label for="doy">Δ.Ο.Υ.</label>
+                <input type="text" id="doy" name="doy" placeholder="π.χ. Κομοτηνής" />
+              </div>
+            </div>
+          </section>
+
+          <section class="panel">
+            <h2>Διοικητής</h2>
+            <div class="grid">
+              <div class="field">
+                <label for="dioikitisRank">Βαθμός</label>
+                <input type="text" id="dioikitisRank" name="dioikitisRank" placeholder="π.χ. Αστυνομικός Υποδιευθυντής" />
+              </div>
+              <div class="field">
+                <label for="dioikitisName">Ονοματεπώνυμο</label>
+                <input type="text" id="dioikitisName" name="dioikitisName" placeholder="π.χ. ΠΑΠΑΔΟΠΟΥΛΟΣ Ιωάννης" />
+              </div>
+              <div class="field">
+                <label for="dioikitisSex">Φύλο</label>
+                <select id="dioikitisSex" name="dioikitisSex">
+                  <option value="Άντρας">Άντρας</option>
+                  <option value="Γυναίκα">Γυναίκα</option>
+                </select>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="saveBar">
+          <span>Η αποθήκευση κατεβάζει και ένα data.json: φυλάξτε το ως αντίγραφο ασφαλείας.</span>
+          <button type="button" id="submitForm">Αποθήκευση</button>
+        </div>
+      </form>
+    </main>
   </body>
 </html>

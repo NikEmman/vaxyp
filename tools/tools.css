@@ -316,7 +316,7 @@ body {
 }
 .drag-handle {
   cursor: grab;
-  color: var(--border-color);
+  color: var(--field-border);
   font-size: 1.2em;
   line-height: 1;
   padding: 0 2px;
@@ -529,13 +529,12 @@ body {
   }
 }
 
-/* The body's side padding shrinks on small screens — the sticky bar's
-   negative pull has to shrink with it, or the page scrolls sideways. */
-@media (max-width: 480px) {
+/* The body's padding shrinks on small screens — the sticky bar's negative
+   pull has to shrink with it, or the page scrolls sideways. */
+@media (max-width: 850px) {
   .action-bar {
-    margin-left: -0.5em;
-    margin-right: -0.5em;
-    padding-left: 1em;
-    padding-right: 1em;
+    bottom: -1em;
+    margin: 0 -1em -1em;
+    padding-inline: 1em;
   }
 }

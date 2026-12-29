@@ -57,48 +57,10 @@ const days = [
   "Σάββατο",
 ];
 const defaultAstynomikos = `ΒΑΘΜΟΣ ΕΠΙΘΕΤΟ Όνομα, γεν ΗΗ/ΜΜ/ΧΧΧΧ στην ΤΟΠΟΣ ΓΕΝ, κάτοικος ${defaultData.merosSyntaksisEkthesis}, οδός ${defaultData.dieuthynsiYpiresias}, κάτοχος του υπ'αριθμ. 222333 Υπηρεσιακού Δελτίου Ταυτότητας, εκδοθέν το 2025 από ΕΛ.ΑΣ, με ΑΦΜ 111222333 / Δ.Ο.Υ ${defaultData.doy}, επαγγέλματος Αστυνομικός, χρήστης της υπ'αριθμ. ${defaultData.tilefono} τηλεφωνικής σύνδεσης και της ${defaultData.email} διεύθυνσης ηλεκτρονικής αλληλογραφίας`;
-const dikografies = {
-  drugs: [
-    "martyra",
-    "katasxesi",
-    "syllipsi",
-    "gnostopoiisi",
-    "katigoroumenou",
-    "praktikoZygisis",
-    "gnostopoiisiNarkwtikwn",
-    "ypoptoy",
-    "feromenou",
-  ],
-  // endo: [
-  //   "martyra-endooik",
-  //   "thyma-endooik",
-  //   "syllipsiEndo",
-  //   "drastis-endooik",
-  //   "iatrodikastiki-endooik",
-  //   "panicBtn",
-  //   "panicEndo",
-  //   "afairesi",
-  //   "katasxesiEndo",
-  //   "ypoptoyEndo",
-  //   "simansi",
-  //   "vasEndo",
-  //   "dioksiEndo",
-  //   "drastisEndo",
-  //   "iatrodikEndo",
-  //   "oploEndo",
-  //   "ypotroposEndo",
-  //   "autoforoEndo",
-  //   "protokEndo",
-  //   "endoOptions",
-  //   "ypovoliEndo",
-  //   "apostoliEndo",
-  // ],
-};
 export {
   defaultData,
   months,
   monthsNominative,
   days,
-  dikografies,
   defaultAstynomikos,
 };
