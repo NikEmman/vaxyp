@@ -12,16 +12,11 @@
         display: flex;
         align-items: center;
         gap: 0.4em;
-        font-size: 0.85em;
+        color: var(--text-muted);
+        font-size: 0.9rem;
       }
       .range-field input {
         width: 11em;
-        padding: 0.4em 0.6em;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background: var(--background-white);
-        color: var(--text-dark);
-        font-size: 1em;
       }
       .range-field input.invalid {
         border-color: var(--error-red);
@@ -33,6 +28,7 @@
   <body>
     <script src="../../src/themeInit.js"></script>
     <script src="../../src/navbar.js" data-page="tools"></script>
+    <script src="../tool-list.js" data-tool="split"></script>
 
     <main>
       <div class="tool-head">

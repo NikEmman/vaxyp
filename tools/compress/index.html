@@ -8,76 +8,6 @@
     <title>Συμπίεση PDF</title>
     <link rel="stylesheet" href="../tools.css" />
     <style>
-      .doc-summary {
-        display: flex;
-        align-items: center;
-        gap: 1em;
-        background: var(--background-white);
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        padding: 0.9em 1.2em;
-        margin-bottom: 1.2em;
-        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
-      }
-      .doc-summary .preview {
-        width: 58px;
-        height: 76px;
-        flex-shrink: 0;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        overflow: hidden;
-        background: var(--background-light);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-      }
-      .doc-summary .preview canvas {
-        width: 100%;
-        height: 100%;
-        object-fit: contain;
-        display: block;
-      }
-      .doc-summary .meta {
-        flex: 1;
-        min-width: 0;
-      }
-      .doc-summary .meta .name {
-        font-weight: 600;
-        color: var(--primary-blue);
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-      }
-      .doc-summary .meta .facts {
-        font-size: 0.85em;
-        color: var(--text-dark);
-        opacity: 0.65;
-      }
-      .warn-box {
-        display: flex;
-        gap: 0.6em;
-        background: var(--alert-bg);
-        color: var(--alert-color);
-        border: 1px solid currentColor;
-        border-radius: 8px;
-        padding: 0.7em 1em;
-        font-size: 0.85em;
-        margin-bottom: 1.2em;
-      }
-      #result-banner {
-        display: flex;
-        align-items: center;
-        gap: 1.2em;
-        flex-wrap: wrap;
-        background: var(--light-blue);
-        border: 1px solid var(--secondary-blue);
-        border-radius: 8px;
-        padding: 0.9em 1.2em;
-        margin-bottom: 1.2em;
-      }
-      #result-banner.hidden {
-        display: none;
-      }
       #result-banner.warn {
         background: var(--alert-bg);
         border-color: var(--error-red);
@@ -88,14 +18,11 @@
         font-size: 0.92em;
         color: var(--text-dark);
       }
-      #result-banner .sizes strong {
-        color: var(--primary-blue);
-      }
       #result-banner .pct {
         font-weight: 700;
       }
       #result-banner .pct.good {
-        color: #1a8a4a;
+        color: var(--done);
       }
       #result-banner .pct.bad {
         color: var(--error-red);
@@ -106,6 +33,7 @@
   <body>
     <script src="../../src/themeInit.js"></script>
     <script src="../../src/navbar.js" data-page="tools"></script>
+    <script src="../tool-list.js" data-tool="compress"></script>
 
     <main>
       <div class="tool-head">

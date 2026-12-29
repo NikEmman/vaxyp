@@ -1,26 +1,143 @@
 /* Chrome shared by every PDF tool page.
    Tool-specific rules stay in each page's own <style> block. */
 
+/* Same frame as the main page: rail, a white column (here the list of tools),
+   a white strip on top and the work below it. */
+:root {
+  --tool-list: 236px;
+}
 body {
   position: static;
+  padding-left: calc(var(--rail) + var(--tool-list) + 2em);
+  padding-bottom: 0; /* the action bar sits flush with the bottom edge */
+}
+main {
+  padding-bottom: 2em;
+}
+
+.tool-list {
+  position: fixed;
+  inset: 0 auto 0 var(--rail);
+  z-index: 80;
+  width: var(--tool-list);
+  padding: 20px 10px;
+  overflow-y: auto;
+  border-right: 1px solid var(--border-color);
+  background-color: var(--background-white);
+}
+.tool-list h2 {
+  margin: 16px 10px 4px;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.tool-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: var(--radius);
+  color: var(--text-dark);
+  font-size: 0.9rem;
+  line-height: 1.35;
+  text-decoration: none;
+}
+.tool-list a:hover {
+  background-color: var(--light-blue);
+}
+.tool-list a[aria-current="page"] {
+  background-color: var(--light-blue);
+  color: var(--label-color);
+  font-weight: 600;
+}
+.tool-list .tool-list-all {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+.tool-list svg {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  stroke: var(--label-color);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.tool-head {
+  margin: -2em -2em 1.5em;
+  padding: 18px 2em 16px;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--background-white);
+}
+.tool-head h1 {
+  font-size: 1.35rem;
+}
+.tool-head p {
+  max-width: 95ch;
+  font-size: 0.925rem;
+}
+
+/* no room for a third column: the list becomes a link back to the hub */
+@media (max-width: 1100px) {
+  :root {
+    --tool-list: 0px;
+  }
+  .tool-list {
+    position: static;
+    width: auto;
+    margin: -2em -2em 2em;
+    padding: 12px 2em 0;
+    border: none;
+  }
+  .tool-list > :not(.tool-list-all) {
+    display: none;
+  }
+  .tool-list .tool-list-all {
+    display: inline-block;
+    padding: 0;
+    color: var(--label-color);
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+  .tool-list-all::before {
+    content: "‹ ";
+  }
+  .tool-head {
+    padding-top: 6px;
+  }
+}
+@media (max-width: 850px) {
+  body {
+    padding-left: 1em;
+  }
+  .tool-list {
+    margin: -1em -1em 1em;
+    padding-inline: 1em;
+  }
+  .tool-head {
+    margin: -1em -1em 1em;
+    padding-inline: 1em;
+  }
 }
 
 /* ── Upload zone ──────────────────────────────────────────────── */
 .upload-zone {
-  border: 2px dashed var(--border-color);
-  border-radius: 12px;
+  border: 1px dashed var(--field-border);
+  border-radius: var(--radius);
   background: var(--background-white);
-  padding: 2.6em 2em;
+  padding: 5em 2em;
   text-align: center;
   cursor: pointer;
-  transition:
-    border-color 0.2s,
-    background 0.2s,
-    padding 0.3s;
   margin-bottom: 1.2em;
 }
+.upload-zone:hover {
+  border-color: var(--secondary-blue);
+  background: var(--light-blue);
+}
 .upload-zone.compact {
-  padding: 1.2em 2em;
+  padding: 0.8em 2em;
 }
 .upload-zone.compact svg,
 .upload-zone.compact p {
@@ -35,25 +152,24 @@ body {
   background: var(--light-blue);
 }
 .upload-zone svg {
-  width: 44px;
-  height: 44px;
-  stroke: var(--secondary-blue);
+  width: 34px;
+  height: 34px;
+  stroke: var(--label-color);
   fill: none;
-  stroke-width: 1.5;
+  stroke-width: 1.6;
   stroke-linecap: round;
   stroke-linejoin: round;
   display: block;
-  margin: 0 auto 0.5em;
+  margin: 0 auto 0.6em;
 }
 .upload-zone h2 {
-  font-size: 1.1em;
-  color: var(--primary-blue);
-  margin-bottom: 0.3em;
+  margin-bottom: 0.2em;
+  color: var(--label-color);
+  font-size: 1.1rem;
 }
 .upload-zone p {
-  font-size: 0.9em;
-  color: var(--text-dark);
-  opacity: 0.6;
+  color: var(--text-muted);
+  font-size: 0.9rem;
 }
 #file-input {
   display: none;
@@ -76,8 +192,7 @@ body {
 }
 #loading-msg {
   text-align: center;
-  color: var(--text-dark);
-  opacity: 0.65;
+  color: var(--text-muted);
   font-size: 0.95em;
   margin-bottom: 1em;
 }
@@ -86,34 +201,24 @@ body {
 .toolbar {
   display: flex;
   align-items: center;
-  gap: 0.6em;
+  gap: 8px;
   flex-wrap: wrap;
-  background: var(--background-white);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.7em 1em;
-  margin-bottom: 1.2em;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  margin-bottom: 1em;
 }
 .toolbar .file-info {
-  font-weight: 600;
-  color: var(--primary-blue);
   flex: 1;
   min-width: 8em;
+  font-size: 1.05rem;
+  font-weight: 600;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-.toolbar button {
-  font-size: 0.85em;
-  padding: 0.45em 0.9em;
 }
 #selection-info,
 #move-info,
 #file-size {
   font-size: 0.85em;
-  color: var(--text-dark);
-  opacity: 0.65;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 
@@ -121,35 +226,28 @@ body {
 .page-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
-  gap: 1em;
-  padding-bottom: 7em;
+  gap: 12px;
 }
 .page-card {
   position: relative;
-  background: var(--background-white);
-  border: 2px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.5em 0.5em 0.4em;
-  cursor: pointer;
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 0.4em;
-  transition:
-    border-color 0.15s,
-    box-shadow 0.15s,
-    transform 0.15s;
+  padding: 8px 8px 6px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--background-white);
+  cursor: pointer;
   user-select: none;
 }
 .page-card:hover {
   border-color: var(--secondary-blue);
-  transform: translateY(-3px);
-  box-shadow: 0 5px 14px rgba(0, 0, 0, 0.1);
 }
 .page-card.selected {
   border-color: var(--secondary-blue);
   background: var(--light-blue);
-  box-shadow: 0 0 0 2px var(--secondary-blue);
+  box-shadow: 0 0 0 1px var(--secondary-blue);
 }
 .thumb-box {
   width: 100%;
@@ -164,8 +262,7 @@ body {
 }
 .page-num {
   font-size: 0.75em;
-  color: var(--text-dark);
-  opacity: 0.6;
+  color: var(--text-muted);
 }
 .page-check {
   position: absolute;
@@ -196,14 +293,9 @@ body {
 .options-panel {
   display: flex;
   align-items: center;
-  gap: 1.5em;
+  gap: 0.8em 1.8em;
   flex-wrap: wrap;
-  background: var(--background-white);
-  border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.8em 1.2em;
   margin-bottom: 1.2em;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
 }
 .option-group {
   display: flex;
@@ -211,46 +303,41 @@ body {
   gap: 0.5em;
 }
 .option-group label {
-  font-size: 0.85em;
-  font-weight: 600;
-  color: var(--label-color);
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
   white-space: nowrap;
 }
 .options-hint {
   font-size: 0.8em;
-  color: var(--text-dark);
-  opacity: 0.6;
+  color: var(--text-muted);
   flex: 1;
   min-width: 12em;
 }
 .toggle-group {
-  display: flex;
-  border-radius: 6px;
-  overflow: hidden;
-  border: 1px solid var(--border-color);
+  display: inline-flex;
+  padding: 2px;
+  border-radius: var(--radius);
+  background-color: var(--background-light);
+  box-shadow: inset 0 0 0 1px var(--field-border);
 }
 .toggle-btn {
-  padding: 0.35em 0.9em;
-  background: var(--background-white);
-  color: var(--text-dark);
+  padding: 0.3em 0.8em;
   border: none;
-  border-radius: 0;
-  font-size: 0.85em;
-  font-weight: 600;
-  cursor: pointer;
-  transition:
-    background 0.15s,
-    color 0.15s;
-}
-.toggle-btn:not(:last-child) {
-  border-right: 1px solid var(--border-color);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  font-weight: 500;
 }
 .toggle-btn.active {
-  background: var(--secondary-blue);
-  color: #fff;
+  background: var(--background-white);
+  color: var(--label-color);
+  font-weight: 600;
+  box-shadow: 0 0 0 1px var(--secondary-blue);
 }
 .toggle-btn:hover:not(.active) {
-  background: var(--light-blue);
+  background: transparent;
   color: var(--text-dark);
 }
 .toggle-btn:disabled {
@@ -270,26 +357,24 @@ body {
   flex: 1;
   min-width: 8em;
   font-size: 0.9em;
-  color: var(--text-dark);
-  opacity: 0.65;
+  color: var(--text-muted);
 }
 .list-header #output-name {
-  width: 200px;
-  font-size: 0.85em;
-  padding: 0.4em 0.6em;
-  border: 1px solid var(--border-color);
-  border-radius: 4px;
-  background: var(--background-white);
-  color: var(--text-dark);
+  width: 240px;
 }
 #file-list,
 #image-list {
   list-style: none;
   padding: 0;
-  margin: 0 0 7em;
+  margin: 0;
   display: flex;
   flex-direction: column;
-  gap: 0.6em;
+  gap: 8px;
+}
+#file-list li,
+#image-list li {
+  max-width: none;
+  margin: 0;
 }
 .file-item,
 .img-item {
@@ -298,8 +383,8 @@ body {
   gap: 0.8em;
   background: var(--background-white);
   border: 1px solid var(--border-color);
-  border-radius: 8px;
-  padding: 0.6em 0.8em;
+  border-radius: var(--radius);
+  padding: 8px 12px;
   transition:
     box-shadow 0.15s,
     border-color 0.15s,
@@ -379,8 +464,7 @@ body {
 .img-meta .dims,
 .file-pages {
   font-size: 0.78em;
-  color: var(--text-dark);
-  opacity: 0.55;
+  color: var(--text-muted);
   white-space: nowrap;
 }
 .order-badge {
@@ -490,15 +574,14 @@ body {
 /* ── Action bar ───────────────────────────────────────────────── */
 .action-bar {
   position: sticky;
-  bottom: -2em;
-  margin: 0 -2em -2em;
+  bottom: 0;
+  margin: 0 -2em;
   background: var(--background-white);
   border-top: 1px solid var(--border-color);
   padding: 0.85em 2em;
   display: flex;
   gap: 0.8em;
   align-items: center;
-  box-shadow: 0 -3px 12px rgba(0, 0, 0, 0.08);
   z-index: 100;
 }
 .action-bar.hidden {
@@ -507,9 +590,8 @@ body {
 .action-bar .hint {
   flex: 1;
   min-width: 8em;
-  font-size: 0.88em;
-  color: var(--text-dark);
-  opacity: 0.55;
+  color: var(--text-muted);
+  font-size: 0.925rem;
 }
 
 @media (max-width: 700px) {
@@ -529,12 +611,82 @@ body {
   }
 }
 
-/* The body's padding shrinks on small screens — the sticky bar's negative
-   pull has to shrink with it, or the page scrolls sideways. */
+/* The body's padding shrinks on small screens, and the bar's pull with it. */
 @media (max-width: 850px) {
   .action-bar {
-    bottom: -1em;
-    margin: 0 -1em -1em;
+    margin: 0 -1em;
     padding-inline: 1em;
   }
+}
+
+/* ── One-file tools: the open document, a caution, the outcome ── */
+.doc-summary {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 1.4em;
+  padding: 14px 16px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius);
+  background: var(--background-white);
+}
+.doc-summary .preview {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 72px;
+  height: 96px;
+  overflow: hidden;
+  border: 1px solid var(--border-color);
+  border-radius: 3px;
+  background: var(--background-light);
+}
+.doc-summary .preview canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.doc-summary .preview svg {
+  width: 26px;
+  height: 26px;
+  stroke: var(--label-color);
+  fill: none;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.doc-summary .meta {
+  flex: 1;
+  min-width: 0;
+}
+.doc-summary .name {
+  overflow: hidden;
+  font-size: 1.05rem;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.doc-summary .facts {
+  color: var(--text-muted);
+  font-size: 0.9rem;
+}
+.warn-box,
+#result-banner {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7em;
+  margin-bottom: 1.2em;
+  padding: 0.7em 1em;
+  border: 1px solid var(--warning);
+  border-radius: var(--radius);
+  background: var(--background-white);
+  font-size: 0.925rem;
+}
+#result-banner {
+  border-color: var(--done);
+}
+#result-banner.warn {
+  border-color: var(--error-red);
 }

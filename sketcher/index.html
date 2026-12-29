@@ -26,11 +26,11 @@
 
       /* ── Palette (left sidebar) ─────────────────────────────── */
       .palette {
-        width: 240px;
+        width: 272px;
         flex-shrink: 0;
         background-color: var(--background-white);
         border-right: 1px solid var(--border-color);
-        padding: 1em;
+        padding: 14px 0 0;
         display: flex;
         flex-direction: column;
         min-height: 0;
@@ -107,86 +107,64 @@
         transform: rotate(180deg);
       }
       .palette-search {
-        width: 100%;
-        margin-bottom: 0.6em;
         flex-shrink: 0;
-        padding: 0.5em;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--background-white);
-        color: var(--text-dark);
-        box-sizing: border-box;
+        margin: 0 16px 8px;
       }
       .palette-category-select {
-        width: 100%;
-        margin-bottom: 0.8em;
         flex-shrink: 0;
+        margin: 0 16px 12px;
       }
       .palette-items {
         flex: 1;
         min-height: 0;
+        padding: 6px 8px;
         overflow-y: auto;
       }
       .palette-empty {
-        font-size: 0.85em;
-        color: var(--text-dark);
-        opacity: 0.6;
-        padding: 0.5em 0.2em;
         display: none;
+        padding: 8px;
+        color: var(--text-muted);
+        font-size: 0.9rem;
       }
       .palette-item {
         display: flex;
         align-items: center;
-        gap: 0.6em;
-        padding: 0.6em 0.7em;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        margin-bottom: 0.5em;
+        gap: 12px;
+        padding: 8px;
+        border-radius: var(--radius);
         cursor: grab;
-        background-color: var(--background-light);
-        font-size: 0.9em;
+        font-size: 0.9rem;
+        line-height: 1.3;
         user-select: none;
       }
       .palette-item:active {
         cursor: grabbing;
       }
       .palette-item:hover {
-        border-color: var(--secondary-blue);
+        background-color: var(--light-blue);
       }
       .palette-item svg {
-        width: 22px;
-        height: 22px;
+        width: 26px;
+        height: 26px;
         flex-shrink: 0;
-        stroke: var(--primary-blue);
+        stroke: var(--label-color);
         fill: none;
-        stroke-width: 1.6;
+        stroke-width: 1.5;
         stroke-linecap: round;
         stroke-linejoin: round;
       }
-      /* Pill on items sized by the «Μήκος τμήματος» slider, showing the
+      /* Note on items sized by the «Μήκος τμήματος» slider, showing the
          length they'll be added at (kept in sync by sketcher.js). */
       .palette-item .length-badge {
-        margin-left: auto;
         display: inline-flex;
-        flex-direction: column;
         align-items: center;
-        gap: 0.1em;
+        gap: 3px;
         flex-shrink: 0;
-        padding: 0.2em 0.35em;
-        border: 1.5px solid var(--secondary-blue);
-        border-radius: 6px;
-        background-color: color-mix(in srgb, var(--secondary-blue) 12%, transparent);
-        color: var(--primary-blue);
-        font-size: 0.72em;
-        font-weight: 600;
-        line-height: 1.1;
+        margin-left: auto;
+        color: var(--text-muted);
+        font-size: 0.8rem;
+        font-variant-numeric: tabular-nums;
         white-space: nowrap;
-      }
-      /* A little tighter, so long one-word labels ("Σιδηροδρομικές")
-         still leave room for the pill. */
-      .palette-item[data-sized] {
-        gap: 0.45em;
-        padding-right: 0.45em;
       }
       .palette-item .length-badge svg {
         width: 14px;
@@ -198,8 +176,8 @@
         fill: currentColor;
       }
       .palette-item img {
-        width: 22px;
-        height: 22px;
+        width: 26px;
+        height: 26px;
         flex-shrink: 0;
         object-fit: contain;
       }
@@ -215,18 +193,20 @@
       .toolbar {
         display: flex;
         align-items: center;
-        gap: 0.5em;
-        padding: 0.6em 1em;
-        background-color: var(--background-white);
-        border-bottom: 1px solid var(--border-color);
+        gap: 8px;
         flex-wrap: wrap;
+        min-height: 60px;
+        padding: 8px 16px;
+        border-bottom: 1px solid var(--border-color);
+        background-color: var(--background-white);
       }
       .toolbar button {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        padding: 0.55em;
-        font-size: 0.85em;
+        gap: 0.5em;
+        padding: 0.5em 0.8em;
+        font-size: 0.9rem;
       }
       .toolbar button svg {
         width: 20px;
@@ -234,11 +214,47 @@
         display: block;
         flex-shrink: 0;
       }
-      /* icon + word, so it reads as help rather than another drawing tool */
+      /* Drawing tools stay quiet until hovered or on; the one filled button
+         is «Αρχείο», where the finished sketch is saved and exported. */
+      .toolbar-group > button,
+      .map-controls > button,
+      .map-calibrate-dropdown > button {
+        min-width: 38px;
+        height: 38px;
+        padding: 0 8px;
+        background-color: transparent;
+        color: var(--text-dark);
+        font-weight: 500;
+      }
+      .toolbar-group > button:hover,
+      .map-controls > button:hover,
+      .map-calibrate-dropdown > button:hover {
+        background-color: var(--light-blue);
+      }
+      .toolbar-group > button:disabled {
+        background-color: transparent;
+        color: var(--disabled-text);
+        opacity: 0.55;
+      }
+      .toolbar-group > button.active,
+      .map-controls > button.active,
+      .map-calibrate-dropdown > button.active {
+        background-color: var(--light-blue);
+        color: var(--label-color);
+        box-shadow: 0 0 0 1px var(--secondary-blue);
+      }
+      /* the map's own controls need the room once there is a map */
+      .toolbar:has(.map-controls:not([hidden])) :is(#btn-map-import, #tour-help) span,
+      .toolbar:has(.map-controls:not([hidden])) #btn-grid > span:last-child {
+        display: none;
+      }
+      /* clear of the zoom control */
+      #notifications {
+        bottom: 84px;
+      }
+      /* help and file sit together at the far right */
       #tour-help {
-        gap: 0.4em;
-        padding-right: 0.8em;
-        font-size: 0.9em;
+        margin-left: auto;
       }
       #btn-select-tool svg {
         /* the select-tool artwork has its own 100x100 viewBox proportions */
@@ -256,11 +272,8 @@
       .toolbar-group {
         display: flex;
         align-items: center;
-        gap: 0.5em;
+        gap: 4px;
         flex-wrap: wrap;
-      }
-      .toolbar button.active {
-        background-color: var(--primary-blue);
       }
       .toolbar button:disabled {
         cursor: not-allowed;
@@ -269,18 +282,12 @@
       /* Grid toggle rendered as a switch (track + sliding knob) instead of
          a plain pressed-state button, since it's an on/off setting. */
       #btn-grid {
-        display: inline-flex;
-        align-items: center;
         gap: 0.5em;
-        background-color: transparent;
-        color: var(--text-dark);
-        padding: 0.35em 0.7em 0.35em 0.5em;
-      }
-      #btn-grid:hover {
-        background-color: var(--light-blue);
       }
       #btn-grid.active {
         background-color: transparent;
+        color: var(--text-dark);
+        box-shadow: none;
       }
       #btn-grid .switch-track {
         position: relative;
@@ -319,11 +326,9 @@
          are added at (their length badges follow it) */
       .segment-length-control {
         flex-shrink: 0;
-        margin-bottom: 0.8em;
-        padding: 0.5em 0.6em 0.3em;
-        border: 1px solid var(--border-color);
-        border-radius: 8px;
-        background-color: var(--background-light);
+        padding: 10px 16px 8px;
+        border: solid var(--border-color);
+        border-width: 1px 0;
       }
       .segment-length-head {
         display: flex;
@@ -342,13 +347,9 @@
         white-space: nowrap;
       }
       #segment-length-value {
-        width: 3.5em;
-        padding: 0.25em 0.3em;
+        width: 3.8em;
+        padding: 0.2em 0.3em;
         text-align: center;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--background-white);
-        color: var(--text-dark);
       }
       .segment-length-control input[type="range"] {
         width: 100%;
@@ -377,7 +378,7 @@
         background-color: var(--background-white);
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        box-shadow: var(--shadow-pop);
       }
       .zoom-control .zoom-icon {
         width: 18px;
@@ -406,13 +407,9 @@
         height: 18px;
       }
       .zoom-control input[type="number"] {
-        width: 3.5em;
-        padding: 0.25em 0.3em;
+        width: 3.8em;
+        padding: 0.2em 0.3em;
         text-align: center;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--background-light);
-        color: var(--text-dark);
       }
 
       /* Map background controls beyond "import", shown once a map is loaded */
@@ -453,7 +450,7 @@
         border: 1px solid var(--border-color);
         border-radius: 8px;
         padding: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: var(--shadow-pop);
         z-index: 30;
       }
       .map-calibrate-panel[hidden] {
@@ -464,21 +461,14 @@
         color: var(--text-dark);
       }
       #map-calibrate-distance {
-        width: 5em;
-        padding: 0.4em 0.6em;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--background-light);
-        color: var(--text-dark);
-        font-size: 0.85em;
+        width: 6em;
       }
       .map-calibrate-panel button {
-        padding: 0.4em 0.8em;
         white-space: nowrap;
       }
       #btn-map-calibrate-cancel {
         background-color: transparent;
-        color: var(--text-dark);
+        color: var(--label-color);
       }
 
       .canvas-scroll {
@@ -487,15 +477,12 @@
         min-width: 0;
         overflow-x: scroll;
         overflow-y: scroll;
-        background-color: #dfe4ea;
+        background-color: var(--background-light);
         display: flex;
         align-items: flex-start;
         justify-content: flex-start;
         scrollbar-width: auto;
         scrollbar-color: var(--border-color) transparent;
-      }
-      .dark .canvas-scroll {
-        background-color: #10151f;
       }
 
       /* Actions on the selected object(s), plus bold/italic/underline/size
@@ -517,7 +504,7 @@
         background-color: var(--background-white);
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: var(--shadow-pop);
         white-space: nowrap;
       }
       .selection-bar[hidden],
@@ -547,7 +534,7 @@
         color: #ffffff;
       }
       .selection-bar #btn-delete {
-        color: #c0392b;
+        color: var(--error-color);
       }
       .selection-bar .sep {
         width: 1px;
@@ -556,13 +543,9 @@
         margin: 0 0.2em;
       }
       .selection-bar input[type="number"] {
-        width: 3.5em;
-        padding: 0.25em 0.3em;
+        width: 3.8em;
+        padding: 0.2em 0.3em;
         text-align: center;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--background-light);
-        color: var(--text-dark);
       }
 
       /* ── Toolbar: «Αρχείο» menu (save/load/export/clear), pushed to
@@ -570,7 +553,6 @@
          panels open from it, under it. ──────────────────────────────── */
       .file-menu {
         position: relative;
-        margin-left: auto;
       }
       .toolbar #btn-file-menu {
         gap: 0.4em;
@@ -592,7 +574,7 @@
         background-color: var(--background-white);
         border: 1px solid var(--border-color);
         border-radius: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: var(--shadow-pop);
       }
       .file-menu-list[hidden] {
         display: none;
@@ -622,7 +604,7 @@
         opacity: 0.6;
       }
       .toolbar .file-menu-list .file-menu-danger {
-        color: #c0392b;
+        color: var(--error-color);
       }
       .file-menu-sep {
         height: 1px;
@@ -641,7 +623,7 @@
         border: 1px solid var(--border-color);
         border-radius: 8px;
         padding: 8px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: var(--shadow-pop);
         z-index: 30;
       }
       .sketch-save-panel[hidden] {
@@ -689,22 +671,9 @@
         color: #ffffff;
       }
       #save-sketch-name {
-        width: 10em;
-        padding: 0.4em 0.6em;
-        border: 1px solid var(--border-color);
-        border-radius: 4px;
-        background-color: var(--background-light);
-        color: var(--text-dark);
-        font-size: 0.85em;
+        width: 14em;
       }
       #btn-store-sketch {
-        padding: 0.4em 0.8em;
-        border: none;
-        border-radius: 4px;
-        background-color: var(--primary-blue);
-        color: var(--text-light);
-        cursor: pointer;
-        font-size: 0.85em;
         white-space: nowrap;
       }
       .sketch-list-panel {
@@ -720,7 +689,7 @@
         border: 1px solid var(--border-color);
         border-radius: 8px;
         padding: 4px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+        box-shadow: var(--shadow-pop);
         z-index: 30;
       }
       .sketch-list-panel[hidden] {
@@ -770,7 +739,7 @@
         border: none;
         border-radius: 4px;
         background-color: transparent;
-        color: #c0392b;
+        color: var(--error-color);
         cursor: pointer;
       }
       .sketch-list-delete:hover {
@@ -786,6 +755,27 @@
         color: var(--text-dark);
         opacity: 0.6;
         white-space: nowrap;
+      }
+
+      @media (max-width: 850px) {
+        .palette {
+          width: 216px;
+        }
+        .palette-item {
+          gap: 8px;
+          font-size: 0.85rem;
+        }
+        .palette-item .length-badge svg {
+          display: none;
+        }
+        .toolbar {
+          padding-inline: 8px;
+        }
+        .toolbar #btn-map-import span,
+        .toolbar #tour-help span,
+        .toolbar #btn-grid > span:last-child {
+          display: none;
+        }
       }
     </style>
   </head>
@@ -2883,23 +2873,6 @@
       <!-- Center: toolbar + canvas -->
       <div class="canvas-wrap">
         <div class="toolbar">
-          <button id="tour-help" title="Οδηγίες χρήσης: περιήγηση στα εργαλεία του σκαριφήματος">
-            <svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              <circle cx="12" cy="12" r="10"></circle>
-              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
-              <line x1="12" y1="17" x2="12.01" y2="17"></line>
-            </svg>
-            <span>Οδηγίες</span>
-          </button>
-          <div class="sep"></div>
           <div class="toolbar-group" id="toolbar-tools-group">
             <button
               id="btn-select-tool"
@@ -3022,6 +2995,7 @@
                 <rect x="14" y="14" width="7" height="7"></rect>
                 <rect x="3" y="14" width="7" height="7"></rect>
               </svg>
+              <span>Κάναβος</span>
             </button>
           </div>
           <div class="sep"></div>
@@ -3045,6 +3019,7 @@
                 <circle cx="8.5" cy="8.5" r="1.5"></circle>
                 <polyline points="21 15 16 10 5 21"></polyline>
               </svg>
+              <span>Χάρτης φόντου</span>
             </button>
             <input type="file" id="map-file-input" accept="image/*" hidden />
             <div class="map-controls" id="map-controls" hidden>
@@ -3153,6 +3128,22 @@
               </button>
             </div>
           </div>
+          <button id="tour-help" class="btn-secondary" title="Οδηγίες χρήσης: περιήγηση στα εργαλεία του σκαριφήματος">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10"></circle>
+              <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"></path>
+              <line x1="12" y1="17" x2="12.01" y2="17"></line>
+            </svg>
+            <span>Οδηγίες</span>
+          </button>
           <div class="file-menu" id="file-menu">
             <button
               id="btn-file-menu"
