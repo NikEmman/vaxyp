@@ -26,6 +26,7 @@ function startSketcherTour() {
 
   const tourDriver = driver({
     showProgress: true,
+    progressText: "{{current}} από {{total}}",
     nextBtnText: "Επόμενο",
     prevBtnText: "Προηγούμενο",
     doneBtnText: "Τέλος",

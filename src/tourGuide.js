@@ -100,6 +100,8 @@ const guides = {
           description:
             "Έτοιμοι! Επιστρέψτε στην αρχική σελίδα για να δημιουργήσετε την πρώτη σας Έκθεση.",
         },
+        // on narrow screens the link sits in the collapsed menu
+        onHighlightStarted: () => openNavMenu(),
       },
     ],
   },
@@ -495,6 +497,7 @@ export function startGuide(key, page = "index") {
 
   const tourDriver = driver({
     showProgress: true,
+    progressText: "{{current}} από {{total}}",
     nextBtnText: "Επόμενο",
     prevBtnText: "Προηγούμενο",
     doneBtnText: "Τέλος",
