@@ -1,0 +1,88 @@
+/* The announcement of the new design; see comingSoon.js */
+.comingSoon {
+  display: flex;
+  align-items: center;
+  gap: 1em;
+  margin: 0 -2em;
+  padding: 0.5em 2em;
+  border-bottom: 1px solid var(--border-color);
+  background-color: var(--light-blue);
+}
+.comingSoon p {
+  flex: 1;
+}
+.comingSoon button {
+  flex-shrink: 0;
+}
+.comingSoon .comingSoonHide {
+  padding: 0.1em 0.5em;
+  background: transparent;
+  color: var(--text-dark);
+  font-size: 1.4em;
+  line-height: 1.2;
+}
+
+#coming-soon-dialog {
+  inset: 0;
+  width: min(1100px, calc(100vw - 2em));
+  height: fit-content;
+  max-height: calc(100vh - 2em);
+  margin: auto;
+  padding: 1.2em 1.5em;
+  overflow-y: auto;
+}
+.comingSoonHead {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1em;
+  margin-bottom: 0.7em;
+}
+.comingSoonHead h2 {
+  font-size: 1.3em;
+  line-height: 1.3;
+}
+#coming-soon-dialog img {
+  display: block;
+  /* leaves room for the text and buttons, so nothing scrolls on a laptop */
+  width: min(100%, calc((100vh - 270px) * 16 / 9));
+  min-width: min(100%, 420px);
+  height: auto;
+  margin: 0 auto;
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  background-color: var(--background-light);
+}
+#coming-soon-dialog figcaption {
+  max-width: 105ch;
+  min-height: 4.9em;
+  margin: 0.6em auto 0;
+  text-align: center;
+}
+#coming-soon-dialog figcaption strong {
+  display: block;
+  font-size: 1.1em;
+}
+.comingSoonNav {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1em;
+  margin-top: 0.6em;
+}
+
+@media (max-width: 850px) {
+  .comingSoon {
+    flex-wrap: wrap;
+  }
+  .comingSoon p {
+    flex-basis: 100%;
+  }
+}
+/* follows the body padding, as the header does */
+@media (max-width: 480px) {
+  .comingSoon {
+    margin: 0 -0.5em;
+    padding-inline: 1em;
+  }
+}
