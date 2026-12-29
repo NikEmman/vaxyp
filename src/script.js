@@ -435,6 +435,10 @@ document.querySelectorAll(".doc").forEach((button) => {
     dots.append(dot);
   });
   button.prepend(dots);
+  // the longest note renderStatus() can give it, see home.css
+  button.dataset.longest = docParts(button)
+    .map((part) => `λείπει ${CASE_PARTS[part]}`)
+    .sort((a, b) => b.length - a.length)[0];
 });
 
 function syncAstynomikosState() {

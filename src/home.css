@@ -337,9 +337,10 @@ button.chip[aria-pressed="true"] {
 /* One document. The dots are whose details it takes, hollow while they are
    missing; the note on the right says so, or when it was downloaded. */
 button.doc {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 10px;
+  gap: 0 10px;
   min-height: 48px;
   padding: 8px 14px;
   border-color: var(--border-color);
@@ -373,14 +374,23 @@ button.doc {
 .dots .isMissing {
   background-color: transparent;
 }
+/* The note comes and goes, its room doesn't: an invisible copy of the longest
+   one holds the column open, so filling the case never resizes a button. */
+button.doc::before,
 button.doc::after {
-  content: attr(data-missing);
-  flex-shrink: 0;
-  margin-left: auto;
+  grid-area: 1 / 3;
+  justify-self: end;
   color: var(--text-muted);
   font-size: 0.82rem;
   font-weight: 500;
   white-space: nowrap;
+}
+button.doc::before {
+  content: attr(data-longest);
+  visibility: hidden;
+}
+button.doc::after {
+  content: attr(data-missing);
 }
 button.doc:hover {
   border-color: var(--secondary-blue);
@@ -394,7 +404,6 @@ button.doc[data-missing=""]:hover::after {
 button.doc.needs-person {
   background-color: transparent;
   color: var(--text-muted);
-  font-weight: 500;
 }
 
 button.doc[data-done]::after,
