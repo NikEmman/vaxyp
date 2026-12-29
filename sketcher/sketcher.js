@@ -2480,4 +2480,34 @@
     loadSketchPanel.hidden = true;
     fileMenuBtn.focus();
   });
+
+  // ── Tour sample ──────────────────────────────────────────────────
+  // The selection bar only exists while something is selected, so the tour
+  // borrows a car to show it when nothing is. The car stays out of the undo
+  // history, and shortcuts are held back while it's there: a Delete or Ctrl+S
+  // would otherwise record or save it.
+  let tourSample = null;
+  const holdShortcuts = (e) => {
+    if (["Tab", "Enter", " ", "Escape"].includes(e.key)) return;
+    e.stopPropagation();
+    if (e.ctrlKey || e.metaKey) e.preventDefault();
+  };
+  window.showTourSample = () => {
+    if (tourSample || !selectionBar.hidden) return;
+    tourSample = SHAPE_FACTORIES.car(ppm);
+    tourSample.set({
+      left: scrollWrap.scrollLeft + scrollWrap.clientWidth / 2,
+      top: scrollWrap.scrollTop + scrollWrap.clientHeight / 2,
+    });
+    canvas.add(tourSample);
+    canvas.setActiveObject(tourSample);
+    canvas.requestRenderAll();
+    window.addEventListener("keydown", holdShortcuts, true);
+  };
+  window.hideTourSample = () => {
+    if (!tourSample) return;
+    removeObjects([tourSample]);
+    tourSample = null;
+    window.removeEventListener("keydown", holdShortcuts, true);
+  };
 })();

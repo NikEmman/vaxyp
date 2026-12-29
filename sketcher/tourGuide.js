@@ -30,7 +30,10 @@ function startSketcherTour() {
     nextBtnText: "Επόμενο",
     prevBtnText: "Προηγούμενο",
     doneBtnText: "Τέλος",
-    onDestroyed: () => fileMenu(false),
+    onDestroyed: () => {
+      window.hideTourSample();
+      fileMenu(false);
+    },
     steps: [
       {
         element: "#palette",
@@ -77,14 +80,19 @@ function startSketcherTour() {
         },
       },
       {
-        // The bar only exists while something is selected: highlighted
-        // then, otherwise described in the middle of the screen.
-        element: () => (selectionBar.hidden ? null : selectionBar),
+        // The bar only exists while something is selected: if nothing is, a
+        // sample car is selected for as long as this step lasts.
+        element: () => {
+          window.showTourSample();
+          return selectionBar;
+        },
+        disableActiveInteraction: true,
+        onDeselected: () => window.hideTourSample(),
         popover: {
           title: "5. Μπάρα επιλογής",
           description:
             "Όταν επιλέγετε ένα ή περισσότερα στοιχεία, εμφανίζεται ακριβώς από κάτω τους μια μικρή μπάρα με: Περιστροφή αριστερά/δεξιά κατά 45°, Αντιγραφή (Ctrl+C), Αντίγραφο δίπλα στο πρωτότυπο (Ctrl+D) και Διαγραφή (Delete). Σε πλαίσιο κειμένου η ίδια μπάρα έχει και έντονα, πλάγια, υπογράμμιση (Ctrl+B / Ctrl+I / Ctrl+U) και μέγεθος γραμμάτων: εφαρμόζονται σε όλο το κείμενο ή, αν πρώτα μαρκάρετε ένα κομμάτι του ενώ γράφετε, μόνο σε αυτό.",
-          side: "top",
+          side: "right", // above would cover the selected object
         },
       },
       {
