@@ -334,49 +334,45 @@ button.chip[aria-pressed="true"] {
   gap: 8px;
 }
 
-/* One document. The stripes are whose details it takes, pale while they are
+/* One document. The dots are whose details it takes, hollow while they are
    missing; the note on the right says so, or when it was downloaded. */
 button.doc {
   display: grid;
   grid-template-columns: auto 1fr auto;
   align-items: center;
-  gap: 0 8px;
+  gap: 0 10px;
   min-height: 48px;
-  padding: 8px 12px 8px 8px;
+  padding: 8px 14px;
   border-color: var(--border-color);
   background-color: var(--background-white);
   color: var(--text-dark);
   font-size: 0.97rem;
   text-align: left;
 }
-/* from the top border to the bottom one, clear of the left; room for three, so
-   every title starts at the same point */
-.stripes {
+.dots {
   display: flex;
-  align-self: stretch;
-  gap: 2px;
-  width: 22px;
-  margin: -8px 0; /* undoes the button's padding */
+  flex-shrink: 0;
+  gap: 3px;
 }
-.stripes span {
+.dots span {
   --role: var(--role-vehicle);
-  width: 6px;
-  /* a pale track; the fill rises from the bottom and drains back down */
-  background: linear-gradient(var(--role), var(--role)) bottom / 100% 100%
-    no-repeat color-mix(in srgb, var(--role) 28%, transparent);
-  transition: background-size 0.3s ease-out;
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--role);
+  border-radius: 50%;
+  background-color: var(--role);
 }
-.stripes [data-part="victim"] {
+.dots [data-part="victim"] {
   --role: var(--role-victim);
 }
-.stripes [data-part^="suspect"] {
+.dots [data-part^="suspect"] {
   --role: var(--role-suspect);
 }
-.stripes [data-part="officer"] {
+.dots [data-part="officer"] {
   --role: var(--role-officer);
 }
-.stripes .isMissing {
-  background-size: 100% 0;
+.dots .isMissing {
+  background-color: transparent;
 }
 /* The note comes and goes, its room doesn't: an invisible copy of the longest
    one holds the column open, so filling the case never resizes a button. */
