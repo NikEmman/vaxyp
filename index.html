@@ -209,8 +209,8 @@
               <button class="doc" id="martyraXoris" data-person="victim" data-cat="basic">Εξέταση μάρτυρα χωρίς όρκο</button>
               <button class="doc" id="martyraDierm" data-person="victim" data-cat="basic">Ένορκη εξέταση με διερμηνέα</button>
               <button class="doc" id="martyra-astynomikos" data-uses="officer" data-cat="basic">Ένορκη εξέταση αστυνομικού</button>
-              <button class="doc" id="katasxesi" data-person="victim" data-cat="basic drugs">Παράδοση και κατάσχεση</button>
-              <button class="doc" id="apodosi" data-person="victim" data-cat="basic">Έκθεση απόδοσης</button>
+              <button class="doc" id="katasxesi" data-uses="officer" data-cat="basic drugs">Παράδοση και κατάσχεση</button>
+              <button class="doc" id="apodosi" data-person="victim" data-uses="victim officer" data-cat="basic">Έκθεση απόδοσης</button>
               <button class="doc" id="egxeirisis" data-person="victim" data-cat="basic">Έκθεση εγχείρισης</button>
             </div>
           </section>
@@ -218,7 +218,7 @@
           <section class="docGroup" data-cat="basic drugs">
             <h3>Δράστης</h3>
             <div class="docs">
-              <button class="doc" id="syllipsi" data-person="suspect" data-cat="basic drugs">Έκθεση σύλληψης</button>
+              <button class="doc" id="syllipsi" data-person="suspect" data-uses="suspect officer" data-cat="basic drugs">Έκθεση σύλληψης</button>
               <button class="doc" id="gnostopoiisi" data-person="suspect" data-cat="basic drugs">Γνωστοποίηση δικαιωμάτων</button>
               <button class="doc" id="katigoroumenou" data-person="suspect" data-cat="basic drugs">Απολογία κατηγορουμένου</button>
               <button class="doc" id="katigoroumenouDierm" data-person="suspect" data-cat="basic">Απολογία με διερμηνέα</button>
@@ -233,9 +233,9 @@
           <section class="docGroup" data-cat="endo">
             <h3>Ενδοοικογενειακή: θύμα και μάρτυρες</h3>
             <div class="docs">
-              <button class="doc" id="thyma-endooik" data-person="victim" data-cat="endo">Εξέταση θύματος χωρίς όρκο</button>
-              <button class="doc" id="martyra-endooik" data-person="victim" data-cat="endo">Ένορκη εξέταση αστυνομικού</button>
-              <button class="doc" id="katasxesiEndo" data-person="victim" data-cat="endo">Παράδοση και κατάσχεση</button>
+              <button class="doc" id="thyma-endooik" data-person="victim" data-uses="victim suspect" data-cat="endo">Εξέταση θύματος χωρίς όρκο</button>
+              <button class="doc" id="martyra-endooik" data-person="victim" data-uses="victim suspect officer" data-cat="endo">Ένορκη εξέταση αστυνομικού</button>
+              <button class="doc" id="katasxesiEndo" data-person="suspect" data-uses="suspect officer" data-cat="endo">Παράδοση και κατάσχεση</button>
               <button class="doc" id="domi" data-person="victim" data-cat="endo">Δήλωση για δομή</button>
               <button class="doc" id="panicBtn" data-person="victim" data-cat="endo">Panic Button</button>
             </div>
@@ -255,10 +255,10 @@
           <section class="docGroup" data-cat="endo">
             <h3>Ενδοοικογενειακή: δράστης</h3>
             <div class="docs">
-              <button class="doc" id="syllipsiEndo" data-person="suspect" data-cat="endo">Έκθεση σύλληψης</button>
+              <button class="doc" id="syllipsiEndo" data-person="suspect" data-uses="victim suspect officer" data-cat="endo">Έκθεση σύλληψης</button>
               <button class="doc" id="drastis-endooik" data-person="suspect" data-cat="endo">Απολογία κατηγορουμένου</button>
               <button class="doc" id="afairesi" data-person="suspect" data-cat="endo">Έκθεση αφαίρεσης</button>
-              <button class="doc" id="iatrodikastiki-endooik" data-person="suspect" data-cat="endo">Ιατροδικαστική παραγγελία</button>
+              <button class="doc" id="iatrodikastiki-endooik" data-person="suspect" data-uses="victim suspect" data-cat="endo">Ιατροδικαστική παραγγελία</button>
               <button class="doc" id="ypoptoyEndo" data-person="suspect" data-cat="endo">Δελτίο στοιχείων</button>
               <button class="doc" id="simansi" data-person="suspect" data-cat="endo">Έγγραφο προς Γ.Ε.Ε.</button>
             </div>
@@ -330,9 +330,9 @@
               </div>
             </div>
             <div class="docs">
-              <button class="doc" id="vasEndo" data-person="suspect" data-cat="endo">ΒΑΣ</button>
-              <button class="doc" id="ypovoliEndo" data-person="victim" data-cat="endo">Υποβολή προανακριτικού</button>
-              <button class="doc" id="apostoliEndo" data-person="victim" data-cat="endo">Αποστολή συνοδείας</button>
+              <button class="doc" id="vasEndo" data-person="suspect" data-uses="victim suspect" data-cat="endo">ΒΑΣ</button>
+              <button class="doc" id="ypovoliEndo" data-person="victim" data-uses="victim suspect" data-cat="endo">Υποβολή προανακριτικού</button>
+              <button class="doc" id="apostoliEndo" data-person="victim" data-uses="victim suspect" data-cat="endo">Αποστολή συνοδείας</button>
             </div>
           </section>
 
@@ -341,10 +341,10 @@
             <p class="groupNote" id="traffic-vehicle"></p>
             <div class="docs">
               <button class="doc" id="deltioDiereynisis" data-person="suspect" data-cat="traffic">Δελτίο διερεύνησης μέθης</button>
-              <button class="doc" id="prosdiorismosAlkoolis" data-person="suspect" data-cat="traffic">Έκθεση προσδιορισμού αλκοόλης</button>
-              <button class="doc" id="syllipsiAutoforo" data-person="suspect" data-cat="traffic">Σύλληψη επ' αυτοφώρω</button>
+              <button class="doc" id="prosdiorismosAlkoolis" data-person="suspect" data-uses="suspect vehicle" data-cat="traffic">Έκθεση προσδιορισμού αλκοόλης</button>
+              <button class="doc" id="syllipsiAutoforo" data-person="suspect" data-uses="suspect vehicle" data-cat="traffic">Σύλληψη επ' αυτοφώρω</button>
               <button class="doc" id="pliroforiakoD33" data-person="suspect" data-cat="traffic">Πληροφοριακό (Δ-33)</button>
-              <button class="doc" id="akinitopoiisi" data-person="suspect" data-cat="traffic">Έκθεση ακινητοποίησης</button>
+              <button class="doc" id="akinitopoiisi" data-person="suspect" data-uses="suspect vehicle" data-cat="traffic">Έκθεση ακινητοποίησης</button>
               <button class="doc" id="deltioKatagrafisMethis" data-person="suspects" data-cat="traffic" title="Περιλαμβάνει όλους τους δράστες του φακέλου">Δελτίο καταγραφής μέθης (όλοι οι δράστες)</button>
             </div>
           </section>

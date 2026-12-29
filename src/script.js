@@ -414,12 +414,36 @@ function reportAstynomikosPlaceholders(notify = true) {
   );
 }
 
+// Everyone a report prints details of (data-uses in index.html), in the order
+// of the case file. Most print one person, who is then just their data-person.
+const CASE_PARTS = {
+  victim: "παθών",
+  suspect: "δράστης",
+  suspects: "δράστης",
+  officer: "αστυνομικός",
+  vehicle: "όχημα",
+};
+const docParts = (button) =>
+  (button.dataset.uses || button.dataset.person).split(" ");
+
+document.querySelectorAll(".doc").forEach((button) => {
+  const dots = document.createElement("span");
+  dots.className = "dots";
+  docParts(button).forEach((part) => {
+    const dot = document.createElement("span");
+    dot.dataset.part = part;
+    dots.append(dot);
+  });
+  button.prepend(dots);
+});
+
 function syncAstynomikosState() {
   state.astynomikos = joinOfficerText(astynomikosForDocs());
   state.astynomikosSex = astynomikosSex.value;
   document
     .getElementById("officer-card")
     .classList.toggle("isFilled", !astynomikosMissing());
+  renderStatus();
 }
 
 // sex defaults to male for officers saved before it existed
@@ -434,6 +458,11 @@ function fillAstynomikosFields({ rank, name, details, sex, nameAit }) {
 
 function resetAstynomikosFields() {
   fillAstynomikosFields({ details: defaultAstynomikosParts.details });
+}
+
+// For the reports about the officer alone: names the file after them
+function astynomikosAsPerson() {
+  return { surname: astynomikosForDocs().name.split(" ")[0] };
 }
 
 // Short form for arrest/seizure documents, e.g. "Υ/Α ΠΑΠΑΣ Γεώργιος"
@@ -755,19 +784,35 @@ a130SelectMenu.addEventListener("change", () => {
 
 // ektheseis
 
-// What the reports still miss. Buttons whose required person is missing are
-// marked, but still clickable to show the error. The officer is never marked:
-// those reports download with placeholders instead of failing.
+// What the reports still miss: a hollow dot for each, and a note on the right. Only
+// a missing data-person stops the report (still clickable, to show the error);
+// without the others it downloads with their details left blank.
 function renderStatus() {
+  const { licensePlate } = parseVehicleInfo(state.vehicle || "");
   const ready = {
     victim: Boolean(state.victimData?.surname),
     suspect: Boolean(state.ypoptosData?.surname),
     suspects: katagrafiSuspects().length > 0,
+    officer: !astynomikosMissing(),
+    vehicle: Boolean(licensePlate),
   };
-  document.querySelectorAll("[data-person]").forEach((button) => {
-    button.classList.toggle("needs-person", !ready[button.dataset.person]);
+  document.querySelectorAll(".doc").forEach((button) => {
+    const { person } = button.dataset;
+    button.classList.toggle("needs-person", Boolean(person) && !ready[person]);
+    button.querySelectorAll("[data-part]").forEach((dot) => {
+      dot.classList.toggle("isMissing", !ready[dot.dataset.part]);
+    });
+    const missing = docParts(button).filter((part) => !ready[part]);
+    const names = missing.map((part) => CASE_PARTS[part]).join(", ");
+    if (missing.length > 1) {
+      // the dots tell which; spelled out, they would squeeze the title
+      button.dataset.missing = `λείπουν ${missing.length}`;
+      button.title = `Λείπουν: ${names}`;
+    } else {
+      button.dataset.missing = names && `λείπει ${names}`;
+      if (button.dataset.uses) button.removeAttribute("title");
+    }
   });
-  const { licensePlate } = parseVehicleInfo(state.vehicle || "");
   document.getElementById("traffic-vehicle").textContent = licensePlate
     ? `Με όχημα ${licensePlate}.`
     : "Χωρίς όχημα στον φάκελο, τα πεδία του βγαίνουν ως ***.";
@@ -939,10 +984,7 @@ martyraAstynomikos.addEventListener("click", (e) => {
   applyAllGrammar(state);
 
   flagAstynomikosMissing();
-  const astynomikosData = {
-    surname: astynomikosForDocs().name.split(" ")[0],
-  };
-  download(e.currentTarget, ektheseis.astynomikos, astynomikosData, {
+  download(e.currentTarget, ektheseis.astynomikos, astynomikosAsPerson(), {
     timed: true,
   });
 });
@@ -1032,7 +1074,8 @@ katasxesi.addEventListener("click", (e) => {
   applyAstynomikosShort();
   applyAllGrammar(state);
 
-  download(e.currentTarget, ektheseis.katasxesi, state.victimData, {
+  // the officer is the one handing the item over
+  download(e.currentTarget, ektheseis.katasxesi, astynomikosAsPerson(), {
     timed: true,
   });
 });
@@ -1387,7 +1430,7 @@ katasxesiEndo.addEventListener("click", (e) => {
   applyAstynomikosShort();
   applyAllGrammar(state);
 
-  download(e.currentTarget, ektheseis.katasxesiEndo, state.victimData, {
+  download(e.currentTarget, ektheseis.katasxesiEndo, state.ypoptosData, {
     timed: true,
   });
 });
