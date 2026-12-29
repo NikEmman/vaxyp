@@ -28,7 +28,7 @@
   --role-victim: #0b7285;
   --role-suspect: #b5410f;
   --role-officer: #5f4b9b;
-  --role-vehicle: #56606b;
+  --role-vehicle: #1a222c;
 
   /* outcomes */
   --done: #1c7440;
@@ -74,7 +74,7 @@
   --role-victim: #4db6c9;
   --role-suspect: #f0895a;
   --role-officer: #ab98ea;
-  --role-vehicle: #98a4b1;
+  --role-vehicle: #f3f6fa;
 
   --done: #58c088;
   --error-red: #e06565;
