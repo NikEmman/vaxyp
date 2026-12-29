@@ -107,7 +107,7 @@
       const DOCX_MIME =
         "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
       const SCAN_HINTS = {
-        ocr: "Το κείμενο αναγνωρίζεται με OCR (περίπου 8 δευτερόλεπτα ανά σελίδα) — ελέγξτε το για λάθη.",
+        ocr: "Το κείμενο αναγνωρίζεται αυτόματα από την εικόνα (περίπου 8 δευτερόλεπτα ανά σελίδα) — ελέγξτε το για λάθη.",
         image:
           "Η σελίδα μπαίνει στο Word ως εικόνα, όπως ακριβώς είναι, χωρίς επεξεργάσιμο κείμενο.",
       };
@@ -305,7 +305,7 @@
           });
         } catch (err) {
           const reason = err && err.message ? err.message : err;
-          throw { userMessage: "Η μηχανή OCR δεν ξεκίνησε: " + reason };
+          throw { userMessage: "Η ανάγνωση κειμένου δεν ξεκίνησε: " + reason };
         }
       }
 

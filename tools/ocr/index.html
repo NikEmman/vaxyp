@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <link rel="stylesheet" href="../../style.css" />
     <link rel="shortcut icon" href="../../images/logo.png" type="image/x-icon" />
-    <title>OCR – Ανάγνωση κειμένου</title>
+    <title>Ανάγνωση κειμένου από εικόνα</title>
     <link rel="stylesheet" href="../tools.css" />
     <style>
       .file-item .file-icon {
@@ -111,7 +111,7 @@
 
     <main>
       <div class="tool-head">
-        <h1>OCR – Ανάγνωση κειμένου</h1>
+        <h1>Ανάγνωση κειμένου από εικόνα</h1>
         <p>
           Εξάγετε κείμενο από σαρωμένα PDF ή εικόνες. Το κείμενο εμφανίζεται
           εδώ για διόρθωση πριν το αντιγράψετε ή το κατεβάσετε.
@@ -129,7 +129,7 @@
           <path d="M10 12a2 2 0 1 0 4 0 2 2 0 0 0-4 0" />
           <path d="M7 18s.5-2 5-2 5 2 5 2" />
         </svg>
-        <h2>Προσθέστε αρχεία για OCR</h2>
+        <h2>Προσθέστε εικόνες ή σαρωμένα PDF</h2>
         <p>PDF ή εικόνες (PNG, JPEG, WebP) · Σύρετε &amp; αφήστε ή κάντε κλικ</p>
       </div>
       <input
@@ -447,7 +447,7 @@
         $("btn-cancel").classList.remove("hidden");
         $("output-section").classList.add("hidden");
         $("progress-section").classList.remove("hidden");
-        setProgress("Φόρτωση μηχανής OCR…", 0);
+        setProgress("Φόρτωση προγράμματος ανάγνωσης…", 0);
 
         const abs = (rel) => new URL(rel, location.href).href;
         let worker = null;
@@ -516,7 +516,7 @@
         } catch (err) {
           $("progress-section").classList.add("hidden");
           Tools.showError(
-            "Η μηχανή OCR δεν ξεκίνησε ή διακόπηκε: " +
+            "Η ανάγνωση δεν ξεκίνησε ή διακόπηκε: " +
               (err && err.message ? err.message : err),
           );
         } finally {
