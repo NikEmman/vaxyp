@@ -2268,6 +2268,12 @@
     const data = sketches[name];
     if (!data) return;
     const wasEmpty = isCanvasEmpty();
+    // Opening a save on its own also brings back the zoom it was saved at, so
+    // it looks as it was left. Alongside other pieces the current zoom stays.
+    if (wasEmpty && data.ppm) {
+      scaleInput.value = data.ppm;
+      scaleInput.dispatchEvent(new Event("change"));
+    }
 
     placeSerialized(data.objects, data.ppm, viewportCenter()).then((objects) => {
       if (objects.length === 0) return;
